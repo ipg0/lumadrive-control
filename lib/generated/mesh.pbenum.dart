@@ -14,8 +14,8 @@ import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
 
-/// Physical driver slots. The historical names for slots 1/2 are retained;
-/// hardware type is reported independently in LayoutOutput.driver_kind.
+/// Physical driver slots; hardware type is reported independently in
+/// LayoutOutput.driver_kind.
 class MatrixDriver extends $pb.ProtobufEnum {
   static const MatrixDriver DRIVER_UNSPECIFIED =
       MatrixDriver._(0, _omitEnumNames ? '' : 'DRIVER_UNSPECIFIED');
@@ -417,6 +417,169 @@ class MatrixStatus_Stage extends $pb.ProtobufEnum {
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
   const MatrixStatus_Stage._(super.value, super.name);
+}
+
+class DiagnosticPrevious_PowerState extends $pb.ProtobufEnum {
+  static const DiagnosticPrevious_PowerState POWER_UNKNOWN =
+      DiagnosticPrevious_PowerState._(0, _omitEnumNames ? '' : 'POWER_UNKNOWN');
+  static const DiagnosticPrevious_PowerState POWER_ACTIVE =
+      DiagnosticPrevious_PowerState._(1, _omitEnumNames ? '' : 'POWER_ACTIVE');
+  static const DiagnosticPrevious_PowerState POWER_STANDBY =
+      DiagnosticPrevious_PowerState._(2, _omitEnumNames ? '' : 'POWER_STANDBY');
+  static const DiagnosticPrevious_PowerState POWER_TRANSITIONING =
+      DiagnosticPrevious_PowerState._(
+          3, _omitEnumNames ? '' : 'POWER_TRANSITIONING');
+
+  static const $core.List<DiagnosticPrevious_PowerState> values =
+      <DiagnosticPrevious_PowerState>[
+    POWER_UNKNOWN,
+    POWER_ACTIVE,
+    POWER_STANDBY,
+    POWER_TRANSITIONING,
+  ];
+
+  static final $core.List<DiagnosticPrevious_PowerState?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 3);
+  static DiagnosticPrevious_PowerState? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const DiagnosticPrevious_PowerState._(super.value, super.name);
+}
+
+class DiagnosticPrevious_MatrixState extends $pb.ProtobufEnum {
+  static const DiagnosticPrevious_MatrixState MATRIX_UNKNOWN =
+      DiagnosticPrevious_MatrixState._(
+          0, _omitEnumNames ? '' : 'MATRIX_UNKNOWN');
+  static const DiagnosticPrevious_MatrixState MATRIX_INPUT =
+      DiagnosticPrevious_MatrixState._(1, _omitEnumNames ? '' : 'MATRIX_INPUT');
+  static const DiagnosticPrevious_MatrixState MATRIX_TRANSFER =
+      DiagnosticPrevious_MatrixState._(
+          2, _omitEnumNames ? '' : 'MATRIX_TRANSFER');
+  static const DiagnosticPrevious_MatrixState MATRIX_PLAYBACK =
+      DiagnosticPrevious_MatrixState._(
+          3, _omitEnumNames ? '' : 'MATRIX_PLAYBACK');
+  static const DiagnosticPrevious_MatrixState MATRIX_COMPLETED =
+      DiagnosticPrevious_MatrixState._(
+          4, _omitEnumNames ? '' : 'MATRIX_COMPLETED');
+
+  static const $core.List<DiagnosticPrevious_MatrixState> values =
+      <DiagnosticPrevious_MatrixState>[
+    MATRIX_UNKNOWN,
+    MATRIX_INPUT,
+    MATRIX_TRANSFER,
+    MATRIX_PLAYBACK,
+    MATRIX_COMPLETED,
+  ];
+
+  static final $core.List<DiagnosticPrevious_MatrixState?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 4);
+  static DiagnosticPrevious_MatrixState? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const DiagnosticPrevious_MatrixState._(super.value, super.name);
+}
+
+class DiagnosticPrevious_RadioState extends $pb.ProtobufEnum {
+  static const DiagnosticPrevious_RadioState RADIO_UNKNOWN =
+      DiagnosticPrevious_RadioState._(0, _omitEnumNames ? '' : 'RADIO_UNKNOWN');
+  static const DiagnosticPrevious_RadioState RADIO_ACTIVE =
+      DiagnosticPrevious_RadioState._(1, _omitEnumNames ? '' : 'RADIO_ACTIVE');
+  static const DiagnosticPrevious_RadioState RADIO_STANDBY =
+      DiagnosticPrevious_RadioState._(2, _omitEnumNames ? '' : 'RADIO_STANDBY');
+  static const DiagnosticPrevious_RadioState RADIO_FAILED =
+      DiagnosticPrevious_RadioState._(3, _omitEnumNames ? '' : 'RADIO_FAILED');
+
+  static const $core.List<DiagnosticPrevious_RadioState> values =
+      <DiagnosticPrevious_RadioState>[
+    RADIO_UNKNOWN,
+    RADIO_ACTIVE,
+    RADIO_STANDBY,
+    RADIO_FAILED,
+  ];
+
+  static final $core.List<DiagnosticPrevious_RadioState?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 3);
+  static DiagnosticPrevious_RadioState? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const DiagnosticPrevious_RadioState._(super.value, super.name);
+}
+
+class DiagnosticRequest_Operation extends $pb.ProtobufEnum {
+  static const DiagnosticRequest_Operation SUMMARY =
+      DiagnosticRequest_Operation._(0, _omitEnumNames ? '' : 'SUMMARY');
+  static const DiagnosticRequest_Operation FULL =
+      DiagnosticRequest_Operation._(1, _omitEnumNames ? '' : 'FULL');
+  static const DiagnosticRequest_Operation EVENTS =
+      DiagnosticRequest_Operation._(2, _omitEnumNames ? '' : 'EVENTS');
+  static const DiagnosticRequest_Operation HISTORY =
+      DiagnosticRequest_Operation._(3, _omitEnumNames ? '' : 'HISTORY');
+  static const DiagnosticRequest_Operation CLEAR_HISTORY =
+      DiagnosticRequest_Operation._(4, _omitEnumNames ? '' : 'CLEAR_HISTORY');
+  static const DiagnosticRequest_Operation CHUNK =
+      DiagnosticRequest_Operation._(5, _omitEnumNames ? '' : 'CHUNK');
+  static const DiagnosticRequest_Operation PEERS =
+      DiagnosticRequest_Operation._(6, _omitEnumNames ? '' : 'PEERS');
+  static const DiagnosticRequest_Operation PREVIOUS_SUMMARY =
+      DiagnosticRequest_Operation._(
+          7, _omitEnumNames ? '' : 'PREVIOUS_SUMMARY');
+
+  static const $core.List<DiagnosticRequest_Operation> values =
+      <DiagnosticRequest_Operation>[
+    SUMMARY,
+    FULL,
+    EVENTS,
+    HISTORY,
+    CLEAR_HISTORY,
+    CHUNK,
+    PEERS,
+    PREVIOUS_SUMMARY,
+  ];
+
+  static final $core.List<DiagnosticRequest_Operation?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 7);
+  static DiagnosticRequest_Operation? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const DiagnosticRequest_Operation._(super.value, super.name);
+}
+
+class DiagnosticResponse_Status extends $pb.ProtobufEnum {
+  static const DiagnosticResponse_Status OK =
+      DiagnosticResponse_Status._(0, _omitEnumNames ? '' : 'OK');
+  static const DiagnosticResponse_Status PENDING =
+      DiagnosticResponse_Status._(1, _omitEnumNames ? '' : 'PENDING');
+  static const DiagnosticResponse_Status UNSUPPORTED =
+      DiagnosticResponse_Status._(2, _omitEnumNames ? '' : 'UNSUPPORTED');
+  static const DiagnosticResponse_Status OFFLINE =
+      DiagnosticResponse_Status._(3, _omitEnumNames ? '' : 'OFFLINE');
+  static const DiagnosticResponse_Status BUSY =
+      DiagnosticResponse_Status._(4, _omitEnumNames ? '' : 'BUSY');
+  static const DiagnosticResponse_Status INVALID =
+      DiagnosticResponse_Status._(5, _omitEnumNames ? '' : 'INVALID');
+  static const DiagnosticResponse_Status EXPIRED =
+      DiagnosticResponse_Status._(6, _omitEnumNames ? '' : 'EXPIRED');
+  static const DiagnosticResponse_Status STORAGE_ERROR =
+      DiagnosticResponse_Status._(7, _omitEnumNames ? '' : 'STORAGE_ERROR');
+
+  static const $core.List<DiagnosticResponse_Status> values =
+      <DiagnosticResponse_Status>[
+    OK,
+    PENDING,
+    UNSUPPORTED,
+    OFFLINE,
+    BUSY,
+    INVALID,
+    EXPIRED,
+    STORAGE_ERROR,
+  ];
+
+  static final $core.List<DiagnosticResponse_Status?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 7);
+  static DiagnosticResponse_Status? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const DiagnosticResponse_Status._(super.value, super.name);
 }
 
 const $core.bool _omitEnumNames =

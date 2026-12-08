@@ -1410,3 +1410,680 @@ final $typed_data.Uint8List animationSnapshotDescriptor = $convert.base64Decode(
     'bmNlEiQKDmFjdGl2YXRlX2F0X3VzGAQgASgEUgxhY3RpdmF0ZUF0VXMSNAoGc3RhdGVzGAUgAy'
     'gLMhwubWVzaF9pbnRlcm9wLkFuaW1hdGlvblN0YXRlUgZzdGF0ZXMSOAoHcGVuZGluZxgGIAMo'
     'CzIeLm1lc2hfaW50ZXJvcC5BbmltYXRpb25Db21tYW5kUgdwZW5kaW5n');
+
+@$core.Deprecated('Use diagnosticMetricDescriptor instead')
+const DiagnosticMetric$json = {
+  '1': 'DiagnosticMetric',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 13, '10': 'id'},
+    {'1': 'value', '3': 2, '4': 1, '5': 4, '10': 'value'},
+  ],
+};
+
+/// Descriptor for `DiagnosticMetric`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diagnosticMetricDescriptor = $convert.base64Decode(
+    'ChBEaWFnbm9zdGljTWV0cmljEg4KAmlkGAEgASgNUgJpZBIUCgV2YWx1ZRgCIAEoBFIFdmFsdW'
+    'U=');
+
+@$core.Deprecated('Use diagnosticEventDescriptor instead')
+const DiagnosticEvent$json = {
+  '1': 'DiagnosticEvent',
+  '2': [
+    {'1': 'uptime_ms', '3': 1, '4': 1, '5': 4, '10': 'uptimeMs'},
+    {'1': 'sequence', '3': 2, '4': 1, '5': 13, '10': 'sequence'},
+    {'1': 'id', '3': 3, '4': 1, '5': 13, '10': 'id'},
+    {'1': 'subsystem', '3': 4, '4': 1, '5': 13, '10': 'subsystem'},
+    {'1': 'severity', '3': 5, '4': 1, '5': 13, '10': 'severity'},
+    {'1': 'arg0', '3': 6, '4': 1, '5': 13, '10': 'arg0'},
+    {'1': 'arg1', '3': 7, '4': 1, '5': 13, '10': 'arg1'},
+  ],
+};
+
+/// Descriptor for `DiagnosticEvent`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diagnosticEventDescriptor = $convert.base64Decode(
+    'Cg9EaWFnbm9zdGljRXZlbnQSGwoJdXB0aW1lX21zGAEgASgEUgh1cHRpbWVNcxIaCghzZXF1ZW'
+    '5jZRgCIAEoDVIIc2VxdWVuY2USDgoCaWQYAyABKA1SAmlkEhwKCXN1YnN5c3RlbRgEIAEoDVIJ'
+    'c3Vic3lzdGVtEhoKCHNldmVyaXR5GAUgASgNUghzZXZlcml0eRISCgRhcmcwGAYgASgNUgRhcm'
+    'cwEhIKBGFyZzEYByABKA1SBGFyZzE=');
+
+@$core.Deprecated('Use diagnosticTaskDescriptor instead')
+const DiagnosticTask$json = {
+  '1': 'DiagnosticTask',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 13, '10': 'id'},
+    {'1': 'mode', '3': 2, '4': 1, '5': 13, '10': 'mode'},
+    {'1': 'progress_age_ms', '3': 3, '4': 1, '5': 4, '10': 'progressAgeMs'},
+    {
+      '1': 'deadline_remaining_ms',
+      '3': 4,
+      '4': 1,
+      '5': 4,
+      '10': 'deadlineRemainingMs'
+    },
+    {'1': 'completed', '3': 5, '4': 1, '5': 4, '10': 'completed'},
+    {
+      '1': 'stack_bytes',
+      '3': 6,
+      '4': 1,
+      '5': 13,
+      '9': 0,
+      '10': 'stackBytes',
+      '17': true
+    },
+  ],
+  '8': [
+    {'1': '_stack_bytes'},
+  ],
+};
+
+/// Descriptor for `DiagnosticTask`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diagnosticTaskDescriptor = $convert.base64Decode(
+    'Cg5EaWFnbm9zdGljVGFzaxIOCgJpZBgBIAEoDVICaWQSEgoEbW9kZRgCIAEoDVIEbW9kZRImCg'
+    '9wcm9ncmVzc19hZ2VfbXMYAyABKARSDXByb2dyZXNzQWdlTXMSMgoVZGVhZGxpbmVfcmVtYWlu'
+    'aW5nX21zGAQgASgEUhNkZWFkbGluZVJlbWFpbmluZ01zEhwKCWNvbXBsZXRlZBgFIAEoBFIJY2'
+    '9tcGxldGVkEiQKC3N0YWNrX2J5dGVzGAYgASgNSABSCnN0YWNrQnl0ZXOIAQFCDgoMX3N0YWNr'
+    'X2J5dGVz');
+
+@$core.Deprecated('Use diagnosticDriverDescriptor instead')
+const DiagnosticDriver$json = {
+  '1': 'DiagnosticDriver',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 13, '10': 'id'},
+    {'1': 'started', '3': 2, '4': 1, '5': 4, '10': 'started'},
+    {'1': 'completed', '3': 3, '4': 1, '5': 4, '10': 'completed'},
+    {'1': 'timeouts', '3': 4, '4': 1, '5': 4, '10': 'timeouts'},
+    {'1': 'recovered', '3': 5, '4': 1, '5': 4, '10': 'recovered'},
+    {'1': 'failed', '3': 6, '4': 1, '5': 4, '10': 'failed'},
+    {'1': 'last_age_ms', '3': 7, '4': 1, '5': 4, '10': 'lastAgeMs'},
+    {'1': 'in_flight', '3': 8, '4': 1, '5': 8, '10': 'inFlight'},
+    {'1': 'error', '3': 9, '4': 1, '5': 13, '10': 'error'},
+    {
+      '1': 'errors',
+      '3': 10,
+      '4': 1,
+      '5': 4,
+      '9': 0,
+      '10': 'errors',
+      '17': true
+    },
+  ],
+  '8': [
+    {'1': '_errors'},
+  ],
+};
+
+/// Descriptor for `DiagnosticDriver`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diagnosticDriverDescriptor = $convert.base64Decode(
+    'ChBEaWFnbm9zdGljRHJpdmVyEg4KAmlkGAEgASgNUgJpZBIYCgdzdGFydGVkGAIgASgEUgdzdG'
+    'FydGVkEhwKCWNvbXBsZXRlZBgDIAEoBFIJY29tcGxldGVkEhoKCHRpbWVvdXRzGAQgASgEUgh0'
+    'aW1lb3V0cxIcCglyZWNvdmVyZWQYBSABKARSCXJlY292ZXJlZBIWCgZmYWlsZWQYBiABKARSBm'
+    'ZhaWxlZBIeCgtsYXN0X2FnZV9tcxgHIAEoBFIJbGFzdEFnZU1zEhsKCWluX2ZsaWdodBgIIAEo'
+    'CFIIaW5GbGlnaHQSFAoFZXJyb3IYCSABKA1SBWVycm9yEhsKBmVycm9ycxgKIAEoBEgAUgZlcn'
+    'JvcnOIAQFCCQoHX2Vycm9ycw==');
+
+@$core.Deprecated('Use diagnosticPreviousDescriptor instead')
+const DiagnosticPrevious$json = {
+  '1': 'DiagnosticPrevious',
+  '2': [
+    {'1': 'boot_id', '3': 1, '4': 1, '5': 4, '10': 'bootId'},
+    {'1': 'uptime_ms', '3': 2, '4': 1, '5': 4, '10': 'uptimeMs'},
+    {
+      '1': 'application_reason',
+      '3': 3,
+      '4': 1,
+      '5': 13,
+      '10': 'applicationReason'
+    },
+    {'1': 'rtc_boot_count', '3': 4, '4': 1, '5': 13, '10': 'rtcBootCount'},
+    {'1': 'restart_streak', '3': 5, '4': 1, '5': 13, '10': 'restartStreak'},
+    {
+      '1': 'power_state',
+      '3': 6,
+      '4': 1,
+      '5': 14,
+      '6': '.mesh_interop.DiagnosticPrevious.PowerState',
+      '10': 'powerState'
+    },
+    {'1': 'heap_free', '3': 7, '4': 1, '5': 13, '10': 'heapFree'},
+    {'1': 'heap_largest', '3': 8, '4': 1, '5': 13, '10': 'heapLargest'},
+    {'1': 'heap_min', '3': 9, '4': 1, '5': 13, '10': 'heapMin'},
+    {
+      '1': 'events',
+      '3': 10,
+      '4': 3,
+      '5': 11,
+      '6': '.mesh_interop.DiagnosticEvent',
+      '10': 'events'
+    },
+    {
+      '1': 'matrix_progress_age_ms',
+      '3': 11,
+      '4': 1,
+      '5': 4,
+      '10': 'matrixProgressAgeMs'
+    },
+    {
+      '1': 'mesh_progress_age_ms',
+      '3': 12,
+      '4': 1,
+      '5': 4,
+      '10': 'meshProgressAgeMs'
+    },
+    {
+      '1': 'checkpoint_interval_ms',
+      '3': 13,
+      '4': 1,
+      '5': 13,
+      '10': 'checkpointIntervalMs'
+    },
+    {'1': 'firmware_version', '3': 14, '4': 1, '5': 9, '10': 'firmwareVersion'},
+    {'1': 'build_id', '3': 15, '4': 1, '5': 9, '10': 'buildId'},
+    {'1': 'heap_valid_mask', '3': 16, '4': 1, '5': 13, '10': 'heapValidMask'},
+    {'1': 'task_valid_mask', '3': 17, '4': 1, '5': 13, '10': 'taskValidMask'},
+    {
+      '1': 'matrix_state',
+      '3': 18,
+      '4': 1,
+      '5': 14,
+      '6': '.mesh_interop.DiagnosticPrevious.MatrixState',
+      '10': 'matrixState'
+    },
+    {
+      '1': 'radio_state',
+      '3': 19,
+      '4': 1,
+      '5': 14,
+      '6': '.mesh_interop.DiagnosticPrevious.RadioState',
+      '10': 'radioState'
+    },
+  ],
+  '4': [
+    DiagnosticPrevious_PowerState$json,
+    DiagnosticPrevious_MatrixState$json,
+    DiagnosticPrevious_RadioState$json
+  ],
+};
+
+@$core.Deprecated('Use diagnosticPreviousDescriptor instead')
+const DiagnosticPrevious_PowerState$json = {
+  '1': 'PowerState',
+  '2': [
+    {'1': 'POWER_UNKNOWN', '2': 0},
+    {'1': 'POWER_ACTIVE', '2': 1},
+    {'1': 'POWER_STANDBY', '2': 2},
+    {'1': 'POWER_TRANSITIONING', '2': 3},
+  ],
+};
+
+@$core.Deprecated('Use diagnosticPreviousDescriptor instead')
+const DiagnosticPrevious_MatrixState$json = {
+  '1': 'MatrixState',
+  '2': [
+    {'1': 'MATRIX_UNKNOWN', '2': 0},
+    {'1': 'MATRIX_INPUT', '2': 1},
+    {'1': 'MATRIX_TRANSFER', '2': 2},
+    {'1': 'MATRIX_PLAYBACK', '2': 3},
+    {'1': 'MATRIX_COMPLETED', '2': 4},
+  ],
+};
+
+@$core.Deprecated('Use diagnosticPreviousDescriptor instead')
+const DiagnosticPrevious_RadioState$json = {
+  '1': 'RadioState',
+  '2': [
+    {'1': 'RADIO_UNKNOWN', '2': 0},
+    {'1': 'RADIO_ACTIVE', '2': 1},
+    {'1': 'RADIO_STANDBY', '2': 2},
+    {'1': 'RADIO_FAILED', '2': 3},
+  ],
+};
+
+/// Descriptor for `DiagnosticPrevious`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diagnosticPreviousDescriptor = $convert.base64Decode(
+    'ChJEaWFnbm9zdGljUHJldmlvdXMSFwoHYm9vdF9pZBgBIAEoBFIGYm9vdElkEhsKCXVwdGltZV'
+    '9tcxgCIAEoBFIIdXB0aW1lTXMSLQoSYXBwbGljYXRpb25fcmVhc29uGAMgASgNUhFhcHBsaWNh'
+    'dGlvblJlYXNvbhIkCg5ydGNfYm9vdF9jb3VudBgEIAEoDVIMcnRjQm9vdENvdW50EiUKDnJlc3'
+    'RhcnRfc3RyZWFrGAUgASgNUg1yZXN0YXJ0U3RyZWFrEkwKC3Bvd2VyX3N0YXRlGAYgASgOMisu'
+    'bWVzaF9pbnRlcm9wLkRpYWdub3N0aWNQcmV2aW91cy5Qb3dlclN0YXRlUgpwb3dlclN0YXRlEh'
+    'sKCWhlYXBfZnJlZRgHIAEoDVIIaGVhcEZyZWUSIQoMaGVhcF9sYXJnZXN0GAggASgNUgtoZWFw'
+    'TGFyZ2VzdBIZCghoZWFwX21pbhgJIAEoDVIHaGVhcE1pbhI1CgZldmVudHMYCiADKAsyHS5tZX'
+    'NoX2ludGVyb3AuRGlhZ25vc3RpY0V2ZW50UgZldmVudHMSMwoWbWF0cml4X3Byb2dyZXNzX2Fn'
+    'ZV9tcxgLIAEoBFITbWF0cml4UHJvZ3Jlc3NBZ2VNcxIvChRtZXNoX3Byb2dyZXNzX2FnZV9tcx'
+    'gMIAEoBFIRbWVzaFByb2dyZXNzQWdlTXMSNAoWY2hlY2twb2ludF9pbnRlcnZhbF9tcxgNIAEo'
+    'DVIUY2hlY2twb2ludEludGVydmFsTXMSKQoQZmlybXdhcmVfdmVyc2lvbhgOIAEoCVIPZmlybX'
+    'dhcmVWZXJzaW9uEhkKCGJ1aWxkX2lkGA8gASgJUgdidWlsZElkEiYKD2hlYXBfdmFsaWRfbWFz'
+    'axgQIAEoDVINaGVhcFZhbGlkTWFzaxImCg90YXNrX3ZhbGlkX21hc2sYESABKA1SDXRhc2tWYW'
+    'xpZE1hc2sSTwoMbWF0cml4X3N0YXRlGBIgASgOMiwubWVzaF9pbnRlcm9wLkRpYWdub3N0aWNQ'
+    'cmV2aW91cy5NYXRyaXhTdGF0ZVILbWF0cml4U3RhdGUSTAoLcmFkaW9fc3RhdGUYEyABKA4yKy'
+    '5tZXNoX2ludGVyb3AuRGlhZ25vc3RpY1ByZXZpb3VzLlJhZGlvU3RhdGVSCnJhZGlvU3RhdGUi'
+    'XQoKUG93ZXJTdGF0ZRIRCg1QT1dFUl9VTktOT1dOEAASEAoMUE9XRVJfQUNUSVZFEAESEQoNUE'
+    '9XRVJfU1RBTkRCWRACEhcKE1BPV0VSX1RSQU5TSVRJT05JTkcQAyJzCgtNYXRyaXhTdGF0ZRIS'
+    'Cg5NQVRSSVhfVU5LTk9XThAAEhAKDE1BVFJJWF9JTlBVVBABEhMKD01BVFJJWF9UUkFOU0ZFUh'
+    'ACEhMKD01BVFJJWF9QTEFZQkFDSxADEhQKEE1BVFJJWF9DT01QTEVURUQQBCJWCgpSYWRpb1N0'
+    'YXRlEhEKDVJBRElPX1VOS05PV04QABIQCgxSQURJT19BQ1RJVkUQARIRCg1SQURJT19TVEFORE'
+    'JZEAISEAoMUkFESU9fRkFJTEVEEAM=');
+
+@$core.Deprecated('Use diagnosticAggregationDescriptor instead')
+const DiagnosticAggregation$json = {
+  '1': 'DiagnosticAggregation',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 13, '10': 'id'},
+    {'1': 'first_ms', '3': 2, '4': 1, '5': 4, '10': 'firstMs'},
+    {'1': 'last_ms', '3': 3, '4': 1, '5': 4, '10': 'lastMs'},
+    {'1': 'count', '3': 4, '4': 1, '5': 4, '10': 'count'},
+    {'1': 'arg0', '3': 5, '4': 1, '5': 13, '10': 'arg0'},
+    {'1': 'arg1', '3': 6, '4': 1, '5': 13, '10': 'arg1'},
+  ],
+};
+
+/// Descriptor for `DiagnosticAggregation`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diagnosticAggregationDescriptor = $convert.base64Decode(
+    'ChVEaWFnbm9zdGljQWdncmVnYXRpb24SDgoCaWQYASABKA1SAmlkEhkKCGZpcnN0X21zGAIgAS'
+    'gEUgdmaXJzdE1zEhcKB2xhc3RfbXMYAyABKARSBmxhc3RNcxIUCgVjb3VudBgEIAEoBFIFY291'
+    'bnQSEgoEYXJnMBgFIAEoDVIEYXJnMBISCgRhcmcxGAYgASgNUgRhcmcx');
+
+@$core.Deprecated('Use diagnosticSnapshotDescriptor instead')
+const DiagnosticSnapshot$json = {
+  '1': 'DiagnosticSnapshot',
+  '2': [
+    {'1': 'schema_version', '3': 1, '4': 1, '5': 13, '10': 'schemaVersion'},
+    {'1': 'boot_id', '3': 2, '4': 1, '5': 4, '10': 'bootId'},
+    {'1': 'uptime_ms', '3': 3, '4': 1, '5': 4, '10': 'uptimeMs'},
+    {'1': 'firmware_version', '3': 4, '4': 1, '5': 9, '10': 'firmwareVersion'},
+    {'1': 'build_id', '3': 5, '4': 1, '5': 9, '10': 'buildId'},
+    {'1': 'reset_reason', '3': 6, '4': 1, '5': 13, '10': 'resetReason'},
+    {'1': 'power_state', '3': 7, '4': 1, '5': 13, '10': 'powerState'},
+    {'1': 'master', '3': 8, '4': 1, '5': 8, '10': 'master'},
+    {
+      '1': 'metrics',
+      '3': 9,
+      '4': 3,
+      '5': 11,
+      '6': '.mesh_interop.DiagnosticMetric',
+      '10': 'metrics'
+    },
+    {
+      '1': 'tasks',
+      '3': 10,
+      '4': 3,
+      '5': 11,
+      '6': '.mesh_interop.DiagnosticTask',
+      '10': 'tasks'
+    },
+    {
+      '1': 'drivers',
+      '3': 11,
+      '4': 3,
+      '5': 11,
+      '6': '.mesh_interop.DiagnosticDriver',
+      '10': 'drivers'
+    },
+    {
+      '1': 'previous',
+      '3': 12,
+      '4': 1,
+      '5': 11,
+      '6': '.mesh_interop.DiagnosticPrevious',
+      '9': 0,
+      '10': 'previous',
+      '17': true
+    },
+    {'1': 'dropped_events', '3': 13, '4': 1, '5': 4, '10': 'droppedEvents'},
+    {
+      '1': 'first_event_sequence',
+      '3': 14,
+      '4': 1,
+      '5': 13,
+      '10': 'firstEventSequence'
+    },
+    {
+      '1': 'next_event_sequence',
+      '3': 15,
+      '4': 1,
+      '5': 13,
+      '10': 'nextEventSequence'
+    },
+    {
+      '1': 'aggregates',
+      '3': 16,
+      '4': 3,
+      '5': 11,
+      '6': '.mesh_interop.DiagnosticAggregation',
+      '10': 'aggregates'
+    },
+    {
+      '1': 'incident_sequence',
+      '3': 17,
+      '4': 1,
+      '5': 13,
+      '10': 'incidentSequence'
+    },
+    {
+      '1': 'incident_id',
+      '3': 18,
+      '4': 1,
+      '5': 4,
+      '9': 1,
+      '10': 'incidentId',
+      '17': true
+    },
+  ],
+  '8': [
+    {'1': '_previous'},
+    {'1': '_incident_id'},
+  ],
+};
+
+/// Descriptor for `DiagnosticSnapshot`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diagnosticSnapshotDescriptor = $convert.base64Decode(
+    'ChJEaWFnbm9zdGljU25hcHNob3QSJQoOc2NoZW1hX3ZlcnNpb24YASABKA1SDXNjaGVtYVZlcn'
+    'Npb24SFwoHYm9vdF9pZBgCIAEoBFIGYm9vdElkEhsKCXVwdGltZV9tcxgDIAEoBFIIdXB0aW1l'
+    'TXMSKQoQZmlybXdhcmVfdmVyc2lvbhgEIAEoCVIPZmlybXdhcmVWZXJzaW9uEhkKCGJ1aWxkX2'
+    'lkGAUgASgJUgdidWlsZElkEiEKDHJlc2V0X3JlYXNvbhgGIAEoDVILcmVzZXRSZWFzb24SHwoL'
+    'cG93ZXJfc3RhdGUYByABKA1SCnBvd2VyU3RhdGUSFgoGbWFzdGVyGAggASgIUgZtYXN0ZXISOA'
+    'oHbWV0cmljcxgJIAMoCzIeLm1lc2hfaW50ZXJvcC5EaWFnbm9zdGljTWV0cmljUgdtZXRyaWNz'
+    'EjIKBXRhc2tzGAogAygLMhwubWVzaF9pbnRlcm9wLkRpYWdub3N0aWNUYXNrUgV0YXNrcxI4Cg'
+    'dkcml2ZXJzGAsgAygLMh4ubWVzaF9pbnRlcm9wLkRpYWdub3N0aWNEcml2ZXJSB2RyaXZlcnMS'
+    'QQoIcHJldmlvdXMYDCABKAsyIC5tZXNoX2ludGVyb3AuRGlhZ25vc3RpY1ByZXZpb3VzSABSCH'
+    'ByZXZpb3VziAEBEiUKDmRyb3BwZWRfZXZlbnRzGA0gASgEUg1kcm9wcGVkRXZlbnRzEjAKFGZp'
+    'cnN0X2V2ZW50X3NlcXVlbmNlGA4gASgNUhJmaXJzdEV2ZW50U2VxdWVuY2USLgoTbmV4dF9ldm'
+    'VudF9zZXF1ZW5jZRgPIAEoDVIRbmV4dEV2ZW50U2VxdWVuY2USQwoKYWdncmVnYXRlcxgQIAMo'
+    'CzIjLm1lc2hfaW50ZXJvcC5EaWFnbm9zdGljQWdncmVnYXRpb25SCmFnZ3JlZ2F0ZXMSKwoRaW'
+    '5jaWRlbnRfc2VxdWVuY2UYESABKA1SEGluY2lkZW50U2VxdWVuY2USJAoLaW5jaWRlbnRfaWQY'
+    'EiABKARIAVIKaW5jaWRlbnRJZIgBAUILCglfcHJldmlvdXNCDgoMX2luY2lkZW50X2lk');
+
+@$core.Deprecated('Use diagnosticEventsDescriptor instead')
+const DiagnosticEvents$json = {
+  '1': 'DiagnosticEvents',
+  '2': [
+    {'1': 'boot_id', '3': 1, '4': 1, '5': 4, '10': 'bootId'},
+    {
+      '1': 'events',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.mesh_interop.DiagnosticEvent',
+      '10': 'events'
+    },
+    {'1': 'next_cursor', '3': 3, '4': 1, '5': 13, '10': 'nextCursor'},
+    {'1': 'complete', '3': 4, '4': 1, '5': 8, '10': 'complete'},
+    {'1': 'dropped', '3': 5, '4': 1, '5': 4, '10': 'dropped'},
+  ],
+};
+
+/// Descriptor for `DiagnosticEvents`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diagnosticEventsDescriptor = $convert.base64Decode(
+    'ChBEaWFnbm9zdGljRXZlbnRzEhcKB2Jvb3RfaWQYASABKARSBmJvb3RJZBI1CgZldmVudHMYAi'
+    'ADKAsyHS5tZXNoX2ludGVyb3AuRGlhZ25vc3RpY0V2ZW50UgZldmVudHMSHwoLbmV4dF9jdXJz'
+    'b3IYAyABKA1SCm5leHRDdXJzb3ISGgoIY29tcGxldGUYBCABKAhSCGNvbXBsZXRlEhgKB2Ryb3'
+    'BwZWQYBSABKARSB2Ryb3BwZWQ=');
+
+@$core.Deprecated('Use diagnosticHistoryDescriptor instead')
+const DiagnosticHistory$json = {
+  '1': 'DiagnosticHistory',
+  '2': [
+    {
+      '1': 'persistent_status',
+      '3': 1,
+      '4': 1,
+      '5': 13,
+      '10': 'persistentStatus'
+    },
+    {
+      '1': 'incidents',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.mesh_interop.DiagnosticSnapshot',
+      '10': 'incidents'
+    },
+    {'1': 'next_cursor', '3': 3, '4': 1, '5': 13, '10': 'nextCursor'},
+    {'1': 'complete', '3': 4, '4': 1, '5': 8, '10': 'complete'},
+  ],
+};
+
+/// Descriptor for `DiagnosticHistory`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diagnosticHistoryDescriptor = $convert.base64Decode(
+    'ChFEaWFnbm9zdGljSGlzdG9yeRIrChFwZXJzaXN0ZW50X3N0YXR1cxgBIAEoDVIQcGVyc2lzdG'
+    'VudFN0YXR1cxI+CglpbmNpZGVudHMYAiADKAsyIC5tZXNoX2ludGVyb3AuRGlhZ25vc3RpY1Nu'
+    'YXBzaG90UglpbmNpZGVudHMSHwoLbmV4dF9jdXJzb3IYAyABKA1SCm5leHRDdXJzb3ISGgoIY2'
+    '9tcGxldGUYBCABKAhSCGNvbXBsZXRl');
+
+@$core.Deprecated('Use diagnosticPeerDescriptor instead')
+const DiagnosticPeer$json = {
+  '1': 'DiagnosticPeer',
+  '2': [
+    {'1': 'node_mac', '3': 1, '4': 1, '5': 12, '10': 'nodeMac'},
+    {
+      '1': 'heartbeat_received',
+      '3': 2,
+      '4': 1,
+      '5': 4,
+      '9': 0,
+      '10': 'heartbeatReceived',
+      '17': true
+    },
+    {
+      '1': 'heartbeat_age_ms',
+      '3': 3,
+      '4': 1,
+      '5': 4,
+      '9': 1,
+      '10': 'heartbeatAgeMs',
+      '17': true
+    },
+    {
+      '1': 'ack_count',
+      '3': 4,
+      '4': 1,
+      '5': 4,
+      '9': 2,
+      '10': 'ackCount',
+      '17': true
+    },
+    {
+      '1': 'ack_age_ms',
+      '3': 5,
+      '4': 1,
+      '5': 4,
+      '9': 3,
+      '10': 'ackAgeMs',
+      '17': true
+    },
+    {
+      '1': 'playback_state',
+      '3': 6,
+      '4': 1,
+      '5': 13,
+      '9': 4,
+      '10': 'playbackState',
+      '17': true
+    },
+    {
+      '1': 'transfer_state',
+      '3': 7,
+      '4': 1,
+      '5': 13,
+      '9': 5,
+      '10': 'transferState',
+      '17': true
+    },
+    {
+      '1': 'transfer_error',
+      '3': 8,
+      '4': 1,
+      '5': 13,
+      '9': 6,
+      '10': 'transferError',
+      '17': true
+    },
+    {
+      '1': 'boot_id',
+      '3': 9,
+      '4': 1,
+      '5': 4,
+      '9': 7,
+      '10': 'bootId',
+      '17': true
+    },
+    {
+      '1': 'session',
+      '3': 10,
+      '4': 1,
+      '5': 4,
+      '9': 8,
+      '10': 'session',
+      '17': true
+    },
+    {
+      '1': 'recovery_count',
+      '3': 11,
+      '4': 1,
+      '5': 4,
+      '9': 9,
+      '10': 'recoveryCount',
+      '17': true
+    },
+  ],
+  '8': [
+    {'1': '_heartbeat_received'},
+    {'1': '_heartbeat_age_ms'},
+    {'1': '_ack_count'},
+    {'1': '_ack_age_ms'},
+    {'1': '_playback_state'},
+    {'1': '_transfer_state'},
+    {'1': '_transfer_error'},
+    {'1': '_boot_id'},
+    {'1': '_session'},
+    {'1': '_recovery_count'},
+  ],
+};
+
+/// Descriptor for `DiagnosticPeer`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diagnosticPeerDescriptor = $convert.base64Decode(
+    'Cg5EaWFnbm9zdGljUGVlchIZCghub2RlX21hYxgBIAEoDFIHbm9kZU1hYxIyChJoZWFydGJlYX'
+    'RfcmVjZWl2ZWQYAiABKARIAFIRaGVhcnRiZWF0UmVjZWl2ZWSIAQESLQoQaGVhcnRiZWF0X2Fn'
+    'ZV9tcxgDIAEoBEgBUg5oZWFydGJlYXRBZ2VNc4gBARIgCglhY2tfY291bnQYBCABKARIAlIIYW'
+    'NrQ291bnSIAQESIQoKYWNrX2FnZV9tcxgFIAEoBEgDUghhY2tBZ2VNc4gBARIqCg5wbGF5YmFj'
+    'a19zdGF0ZRgGIAEoDUgEUg1wbGF5YmFja1N0YXRliAEBEioKDnRyYW5zZmVyX3N0YXRlGAcgAS'
+    'gNSAVSDXRyYW5zZmVyU3RhdGWIAQESKgoOdHJhbnNmZXJfZXJyb3IYCCABKA1IBlINdHJhbnNm'
+    'ZXJFcnJvcogBARIcCgdib290X2lkGAkgASgESAdSBmJvb3RJZIgBARIdCgdzZXNzaW9uGAogAS'
+    'gESAhSB3Nlc3Npb26IAQESKgoOcmVjb3ZlcnlfY291bnQYCyABKARICVINcmVjb3ZlcnlDb3Vu'
+    'dIgBAUIVChNfaGVhcnRiZWF0X3JlY2VpdmVkQhMKEV9oZWFydGJlYXRfYWdlX21zQgwKCl9hY2'
+    'tfY291bnRCDQoLX2Fja19hZ2VfbXNCEQoPX3BsYXliYWNrX3N0YXRlQhEKD190cmFuc2Zlcl9z'
+    'dGF0ZUIRCg9fdHJhbnNmZXJfZXJyb3JCCgoIX2Jvb3RfaWRCCgoIX3Nlc3Npb25CEQoPX3JlY2'
+    '92ZXJ5X2NvdW50');
+
+@$core.Deprecated('Use diagnosticPeersDescriptor instead')
+const DiagnosticPeers$json = {
+  '1': 'DiagnosticPeers',
+  '2': [
+    {
+      '1': 'peers',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.mesh_interop.DiagnosticPeer',
+      '10': 'peers'
+    },
+    {'1': 'next_cursor', '3': 2, '4': 1, '5': 13, '10': 'nextCursor'},
+    {'1': 'complete', '3': 3, '4': 1, '5': 8, '10': 'complete'},
+  ],
+};
+
+/// Descriptor for `DiagnosticPeers`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diagnosticPeersDescriptor = $convert.base64Decode(
+    'Cg9EaWFnbm9zdGljUGVlcnMSMgoFcGVlcnMYASADKAsyHC5tZXNoX2ludGVyb3AuRGlhZ25vc3'
+    'RpY1BlZXJSBXBlZXJzEh8KC25leHRfY3Vyc29yGAIgASgNUgpuZXh0Q3Vyc29yEhoKCGNvbXBs'
+    'ZXRlGAMgASgIUghjb21wbGV0ZQ==');
+
+@$core.Deprecated('Use diagnosticRequestDescriptor instead')
+const DiagnosticRequest$json = {
+  '1': 'DiagnosticRequest',
+  '2': [
+    {'1': 'request_id', '3': 1, '4': 1, '5': 13, '10': 'requestId'},
+    {'1': 'node_mac', '3': 2, '4': 1, '5': 12, '10': 'nodeMac'},
+    {
+      '1': 'operation',
+      '3': 3,
+      '4': 1,
+      '5': 14,
+      '6': '.mesh_interop.DiagnosticRequest.Operation',
+      '10': 'operation'
+    },
+    {'1': 'cursor', '3': 4, '4': 1, '5': 13, '10': 'cursor'},
+  ],
+  '4': [DiagnosticRequest_Operation$json],
+};
+
+@$core.Deprecated('Use diagnosticRequestDescriptor instead')
+const DiagnosticRequest_Operation$json = {
+  '1': 'Operation',
+  '2': [
+    {'1': 'SUMMARY', '2': 0},
+    {'1': 'FULL', '2': 1},
+    {'1': 'EVENTS', '2': 2},
+    {'1': 'HISTORY', '2': 3},
+    {'1': 'CLEAR_HISTORY', '2': 4},
+    {'1': 'CHUNK', '2': 5},
+    {'1': 'PEERS', '2': 6},
+    {'1': 'PREVIOUS_SUMMARY', '2': 7},
+  ],
+};
+
+/// Descriptor for `DiagnosticRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diagnosticRequestDescriptor = $convert.base64Decode(
+    'ChFEaWFnbm9zdGljUmVxdWVzdBIdCgpyZXF1ZXN0X2lkGAEgASgNUglyZXF1ZXN0SWQSGQoIbm'
+    '9kZV9tYWMYAiABKAxSB25vZGVNYWMSRwoJb3BlcmF0aW9uGAMgASgOMikubWVzaF9pbnRlcm9w'
+    'LkRpYWdub3N0aWNSZXF1ZXN0Lk9wZXJhdGlvblIJb3BlcmF0aW9uEhYKBmN1cnNvchgEIAEoDV'
+    'IGY3Vyc29yInoKCU9wZXJhdGlvbhILCgdTVU1NQVJZEAASCAoERlVMTBABEgoKBkVWRU5UUxAC'
+    'EgsKB0hJU1RPUlkQAxIRCg1DTEVBUl9ISVNUT1JZEAQSCQoFQ0hVTksQBRIJCgVQRUVSUxAGEh'
+    'QKEFBSRVZJT1VTX1NVTU1BUlkQBw==');
+
+@$core.Deprecated('Use diagnosticResponseDescriptor instead')
+const DiagnosticResponse$json = {
+  '1': 'DiagnosticResponse',
+  '2': [
+    {'1': 'request_id', '3': 1, '4': 1, '5': 13, '10': 'requestId'},
+    {
+      '1': 'status',
+      '3': 2,
+      '4': 1,
+      '5': 14,
+      '6': '.mesh_interop.DiagnosticResponse.Status',
+      '10': 'status'
+    },
+    {'1': 'data', '3': 3, '4': 1, '5': 12, '10': 'data'},
+    {'1': 'offset', '3': 4, '4': 1, '5': 13, '10': 'offset'},
+    {'1': 'total', '3': 5, '4': 1, '5': 13, '10': 'total'},
+    {'1': 'complete', '3': 6, '4': 1, '5': 8, '10': 'complete'},
+    {'1': 'cache_age_ms', '3': 7, '4': 1, '5': 4, '10': 'cacheAgeMs'},
+    {'1': 'cached', '3': 8, '4': 1, '5': 8, '10': 'cached'},
+  ],
+  '4': [DiagnosticResponse_Status$json],
+};
+
+@$core.Deprecated('Use diagnosticResponseDescriptor instead')
+const DiagnosticResponse_Status$json = {
+  '1': 'Status',
+  '2': [
+    {'1': 'OK', '2': 0},
+    {'1': 'PENDING', '2': 1},
+    {'1': 'UNSUPPORTED', '2': 2},
+    {'1': 'OFFLINE', '2': 3},
+    {'1': 'BUSY', '2': 4},
+    {'1': 'INVALID', '2': 5},
+    {'1': 'EXPIRED', '2': 6},
+    {'1': 'STORAGE_ERROR', '2': 7},
+  ],
+};
+
+/// Descriptor for `DiagnosticResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List diagnosticResponseDescriptor = $convert.base64Decode(
+    'ChJEaWFnbm9zdGljUmVzcG9uc2USHQoKcmVxdWVzdF9pZBgBIAEoDVIJcmVxdWVzdElkEj8KBn'
+    'N0YXR1cxgCIAEoDjInLm1lc2hfaW50ZXJvcC5EaWFnbm9zdGljUmVzcG9uc2UuU3RhdHVzUgZz'
+    'dGF0dXMSEgoEZGF0YRgDIAEoDFIEZGF0YRIWCgZvZmZzZXQYBCABKA1SBm9mZnNldBIUCgV0b3'
+    'RhbBgFIAEoDVIFdG90YWwSGgoIY29tcGxldGUYBiABKAhSCGNvbXBsZXRlEiAKDGNhY2hlX2Fn'
+    'ZV9tcxgHIAEoBFIKY2FjaGVBZ2VNcxIWCgZjYWNoZWQYCCABKAhSBmNhY2hlZCJyCgZTdGF0dX'
+    'MSBgoCT0sQABILCgdQRU5ESU5HEAESDwoLVU5TVVBQT1JURUQQAhILCgdPRkZMSU5FEAMSCAoE'
+    'QlVTWRAEEgsKB0lOVkFMSUQQBRILCgdFWFBJUkVEEAYSEQoNU1RPUkFHRV9FUlJPUhAH');

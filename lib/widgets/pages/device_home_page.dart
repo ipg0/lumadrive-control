@@ -14,6 +14,7 @@ import 'package:lumadrive_control/widgets/matrix/mode_dashboard.dart';
 import 'package:lumadrive_control/widgets/firmware_update_dialog.dart';
 import 'package:lumadrive_control/widgets/firmware_versions_dialog.dart';
 import 'package:lumadrive_control/widgets/node_name_dialog.dart';
+import 'package:lumadrive_control/widgets/diagnostics_panel.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class DeviceHomePage extends ConsumerStatefulWidget {
@@ -80,21 +81,62 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
       child: ElevatedButton(
         onPressed: () {},
         style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
-        child: ListTile(
-          title: Text(names[_controllerAddress] ?? mesh.masterDevice.advName),
-          subtitle: Text('Controller'),
-          leading: Padding(
-            padding: const EdgeInsets.only(left: 8),
-            child: const Icon(
-              Icons.circle,
-              color: Colors.greenAccent,
-              size: 12,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              title: Text(
+                names[_controllerAddress] ?? mesh.masterDevice.advName,
+              ),
+              subtitle: const Text('Controller'),
+              leading: Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: const Icon(
+                  Icons.circle,
+                  color: Colors.greenAccent,
+                  size: 12,
+                ),
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'Controller diagnostics',
+                    onPressed: _controllerAddress == null
+                        ? null
+                        : () => _showDiagnostics(
+                            _controllerAddress!,
+                            mesh.masterDevice.remoteId,
+                          ),
+                    icon: const Icon(Icons.monitor_heart_outlined),
+                  ),
+                  IconButton(
+                    tooltip: 'Identify controller',
+                    onPressed: _identifyingNode
+                        ? null
+                        : () => _identifyNode(null),
+                    icon: const Icon(Icons.highlight_outlined),
+                  ),
+                  IconButton(
+                    tooltip: 'Rename controller',
+                    onPressed: _identifyingNode
+                        ? null
+                        : () => _renameController(
+                            mesh.masterDevice.remoteId,
+                            names,
+                          ),
+                    icon: const Icon(Icons.edit_outlined),
+                  ),
+                ],
+              ),
             ),
-          ),
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            IconButton(tooltip: 'Identify controller', onPressed: _identifyingNode ? null : () => _identifyNode(null), icon: const Icon(Icons.highlight_outlined)),
-            IconButton(tooltip: 'Rename controller', onPressed: _identifyingNode ? null : () => _renameController(mesh.masterDevice.remoteId, names), icon: const Icon(Icons.edit_outlined)),
-          ]),
+            if (_controllerAddress != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: NodeDiagnosticSummary(_controllerAddress!),
+              ),
+          ],
         ),
       ),
     );
@@ -119,23 +161,65 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
       child: ElevatedButton(
         onPressed: () => _renameNode(mesh.masterDevice.remoteId, address, name),
         style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
-        child: ListTile(
-          leading: Padding(
-            padding: const EdgeInsets.only(left: 8),
-            child: nodeOnline
-                ? const Icon(Icons.circle, color: Colors.greenAccent, size: 12)
-                : const Icon(Icons.circle, color: Colors.redAccent, size: 12),
-          ),
-          title: Text(name ?? 'Node $address', maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text(
-            '${nodeOnline ? 'Online' : 'Offline'}${name == null ? '' : ' · $address'}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            IconButton(tooltip: 'Identify node', onPressed: !nodeOnline || _identifyingNode ? null : () => _identifyNode(node.mac), icon: const Icon(Icons.highlight_outlined)),
-            IconButton(tooltip: 'Rename node', onPressed: () => _renameNode(mesh.masterDevice.remoteId, address, name), icon: const Icon(Icons.edit_outlined)),
-          ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              leading: Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: nodeOnline
+                    ? const Icon(
+                        Icons.circle,
+                        color: Colors.greenAccent,
+                        size: 12,
+                      )
+                    : const Icon(
+                        Icons.circle,
+                        color: Colors.redAccent,
+                        size: 12,
+                      ),
+              ),
+              title: Text(
+                name ?? 'Node $address',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(
+                '${nodeOnline ? 'Online' : 'Offline'}${name == null ? '' : ' · $address'}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'Node diagnostics',
+                    onPressed: () =>
+                        _showDiagnostics(address, mesh.masterDevice.remoteId),
+                    icon: const Icon(Icons.monitor_heart_outlined),
+                  ),
+                  IconButton(
+                    tooltip: 'Identify node',
+                    onPressed: !nodeOnline || _identifyingNode
+                        ? null
+                        : () => _identifyNode(node.mac),
+                    icon: const Icon(Icons.highlight_outlined),
+                  ),
+                  IconButton(
+                    tooltip: 'Rename node',
+                    onPressed: () =>
+                        _renameNode(mesh.masterDevice.remoteId, address, name),
+                    icon: const Icon(Icons.edit_outlined),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: NodeDiagnosticSummary(address),
+            ),
+          ],
         ),
       ),
     );
@@ -146,7 +230,9 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
       _resolvingController = true;
       Future<void>.microtask(_resolveControllerAddress);
     }
-    final names = ref.watch(nodeNamesProvider(mesh.masterDevice.remoteId)).value ?? const <String, String>{};
+    final names =
+        ref.watch(nodeNamesProvider(mesh.masterDevice.remoteId)).value ??
+        const <String, String>{};
     return Column(
       children: [
         const ModeDashboard(),
@@ -174,11 +260,18 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
         Card(
           clipBehavior: Clip.antiAlias,
           child: ListTile(
-            leading: Icon(Icons.system_update_alt, color: Theme.of(context).colorScheme.primary),
+            leading: Icon(
+              Icons.system_update_alt,
+              color: Theme.of(context).colorScheme.primary,
+            ),
             title: const Text('Update firmware'),
             subtitle: const Text('Install a firmware file on the controller'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => showDialog<void>(context: context, barrierDismissible: false, builder: (_) => const FirmwareUpdateDialog()),
+            onTap: () => showDialog<void>(
+              context: context,
+              barrierDismissible: false,
+              builder: (_) => const FirmwareUpdateDialog(),
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -188,9 +281,17 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
         ),
         Row(
           children: [
-            Expanded(child: Text('Nodes', style: Theme.of(context).textTheme.titleMedium)),
+            Expanded(
+              child: Text(
+                'Nodes',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
             TextButton.icon(
-              onPressed: () => showDialog<void>(context: context, builder: (_) => const FirmwareVersionsDialog()),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => const FirmwareVersionsDialog(),
+              ),
               icon: const Icon(Icons.info_outline),
               label: const Text('Versions'),
             ),
@@ -206,7 +307,13 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
             if (index == 0) {
               return _buildMasterMeshListNode(context, ref, mesh, names);
             } else {
-              return _buildSlaveMeshListNode(context, ref, mesh, index - 1, names);
+              return _buildSlaveMeshListNode(
+                context,
+                ref,
+                mesh,
+                index - 1,
+                names,
+              );
             }
           },
         ),
@@ -216,7 +323,9 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
 
   Future<void> _resolveControllerAddress() async {
     try {
-      final status = await ref.read(meshControllerProvider.notifier).getMatrixStatus();
+      final status = await ref
+          .read(meshControllerProvider.notifier)
+          .getMatrixStatus();
       if (mounted && status.masterMac.length == 6) {
         setState(() => _controllerAddress = macBytesToString(status.masterMac));
       }
@@ -227,48 +336,82 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
     }
   }
 
+  void _showDiagnostics(String mac, String controller) => showDialog<void>(
+    context: context,
+    builder: (_) => DiagnosticsPanel(mac: mac, controllerId: controller),
+  );
+
   Future<void> _identifyNode(List<int>? nodeMac) async {
     setState(() => _identifyingNode = true);
     try {
       final controller = ref.read(meshControllerProvider.notifier);
       final result = await controller.readLayout();
       final target = nodeMac ?? result.snapshot.masterMac;
-      final index = result.snapshot.outputs.indexWhere((output) =>
-          listEquals(output.nodeMac, target) && output.known && output.ready && output.online);
+      final index = result.snapshot.outputs.indexWhere(
+        (output) =>
+            listEquals(output.nodeMac, target) &&
+            output.known &&
+            output.ready &&
+            output.online,
+      );
       if (index < 0) throw StateError('No available lights found on this node');
-      await controller.identifyOutput(result.snapshotId, index, wholeNode: true);
-      if (mounted && nodeMac == null) setState(() => _controllerAddress = macBytesToString(target));
+      await controller.identifyOutput(
+        result.snapshotId,
+        index,
+        wholeNode: true,
+      );
+      if (mounted && nodeMac == null)
+        setState(() => _controllerAddress = macBytesToString(target));
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not identify node: $error')));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not identify node: $error')),
+        );
     } finally {
       if (mounted) setState(() => _identifyingNode = false);
     }
   }
 
-  Future<void> _renameController(String controllerId, Map<String, String> names) async {
+  Future<void> _renameController(
+    String controllerId,
+    Map<String, String> names,
+  ) async {
     try {
-      final snapshot = await ref.read(meshControllerProvider.notifier).readLayout();
+      final snapshot = await ref
+          .read(meshControllerProvider.notifier)
+          .readLayout();
       final address = macBytesToString(snapshot.snapshot.masterMac);
       if (!mounted) return;
       setState(() => _controllerAddress = address);
       await _renameNode(controllerId, address, names[address]);
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not read controller identity: $error')));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not read controller identity: $error')),
+        );
     }
   }
 
-  Future<void> _renameNode(String controllerId, String address, String? current) async {
+  Future<void> _renameNode(
+    String controllerId,
+    String address,
+    String? current,
+  ) async {
     final name = await showDialog<String>(
       context: context,
       builder: (_) => NodeNameDialog(address: address, current: current),
     );
     if (name == null || !mounted) return;
     try {
-      await ref.read(databaseRepositoryProvider).setNodeName(controllerId, address, name);
+      await ref
+          .read(databaseRepositoryProvider)
+          .setNodeName(controllerId, address, name);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not save the node name. Try again.')),
+          const SnackBar(
+            content: Text('Could not save the node name. Try again.'),
+          ),
         );
       }
     }
@@ -373,11 +516,21 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
       appBar: AppBar(
         title: Text(bleState.deviceName ?? 'Controller'),
         actions: [
+          IconButton(
+            tooltip: 'Export all diagnostics JSON',
+            icon: const Icon(Icons.file_download_outlined),
+            onPressed: () => exportDiagnostics(context, ref),
+          ),
           if (bleState.device != null)
             IconButton(
               tooltip: 'Car layout',
               icon: const Icon(Icons.directions_car_outlined),
-              onPressed: () => context.go(Uri(path: '/device/layout', queryParameters: {'controller': bleState.device!.remoteId}).toString()),
+              onPressed: () => context.go(
+                Uri(
+                  path: '/device/layout',
+                  queryParameters: {'controller': bleState.device!.remoteId},
+                ).toString(),
+              ),
             ),
           IconButton(
             tooltip: 'Disconnect controller',

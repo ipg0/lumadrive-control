@@ -9,6 +9,17 @@ import 'package:lumadrive_control/generated/mesh.pb.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:lumadrive_control/repositories/matrix_client.dart';
 import 'package:lumadrive_control/repositories/ota_client.dart';
+import 'package:lumadrive_control/repositories/diagnostics_client.dart';
+
+class _BleDiagnosticsTransport implements DiagnosticsTransport {
+  final BluetoothCharacteristic request, response;
+  _BleDiagnosticsTransport(this.request, this.response);
+  @override
+  Future<void> write(List<int> bytes) =>
+      request.write(bytes, withoutResponse: false);
+  @override
+  Future<List<int>> read() => response.read();
+}
 
 class _BleOtaTransport implements OtaTransport {
   _BleOtaTransport(this.upload, this.status);
@@ -16,7 +27,8 @@ class _BleOtaTransport implements OtaTransport {
   @override
   int get mtu => upload.device.mtuNow;
   @override
-  Future<void> write(List<int> bytes) => upload.write(bytes, withoutResponse: false);
+  Future<void> write(List<int> bytes) =>
+      upload.write(bytes, withoutResponse: false);
   @override
   Future<List<int>> readStatus() => status.read();
 }
@@ -76,10 +88,27 @@ class BleService {
 }
 
 class BleRepository {
-  OtaClient otaClient(BleService service) => OtaClient(_BleOtaTransport(
-    _getCharacteristic(service, Guid('294b8b31-57d2-bf85-dc41-5c612c9d1539')),
-    _getCharacteristic(service, Guid('294b8b32-57d2-bf85-dc41-5c612c9d1539')),
-  ));
+  DiagnosticsClient? diagnosticsClient(BleService service) {
+    const request = '294b8b33-57d2-bf85-dc41-5c612c9d1539';
+    const response = '294b8b34-57d2-bf85-dc41-5c612c9d1539';
+    final chars = service._service.characteristics;
+    if (!chars.any((c) => c.uuid == Guid(request)) ||
+        !chars.any((c) => c.uuid == Guid(response)))
+      return null;
+    return DiagnosticsClient(
+      _BleDiagnosticsTransport(
+        _getCharacteristic(service, Guid(request)),
+        _getCharacteristic(service, Guid(response)),
+      ),
+    );
+  }
+
+  OtaClient otaClient(BleService service) => OtaClient(
+    _BleOtaTransport(
+      _getCharacteristic(service, Guid('294b8b31-57d2-bf85-dc41-5c612c9d1539')),
+      _getCharacteristic(service, Guid('294b8b32-57d2-bf85-dc41-5c612c9d1539')),
+    ),
+  );
   MatrixClient matrixClient(BleService service) => MatrixClient(
     _BleMatrixTransport(
       _getCharacteristic(service, Guid('294b8b2e-57d2-bf85-dc41-5c612c9d1539')),

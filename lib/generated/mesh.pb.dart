@@ -3961,6 +3961,1839 @@ class AnimationSnapshot extends $pb.GeneratedMessage {
   $pb.PbList<AnimationCommand> get pending => $_getList(5);
 }
 
+/// Independent capability/versioned channel; existing heartbeat layouts stay unchanged.
+/// Metric IDs/units are defined in firmware diagnostics/hooks.hpp (unknown IDs are ignored).
+class DiagnosticMetric extends $pb.GeneratedMessage {
+  factory DiagnosticMetric({
+    $core.int? id,
+    $fixnum.Int64? value,
+  }) {
+    final result = create();
+    if (id != null) result.id = id;
+    if (value != null) result.value = value;
+    return result;
+  }
+
+  DiagnosticMetric._();
+
+  factory DiagnosticMetric.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DiagnosticMetric.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiagnosticMetric',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
+    ..a<$fixnum.Int64>(2, _omitFieldNames ? '' : 'value', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticMetric clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticMetric copyWith(void Function(DiagnosticMetric) updates) =>
+      super.copyWith((message) => updates(message as DiagnosticMetric))
+          as DiagnosticMetric;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticMetric create() => DiagnosticMetric._();
+  @$core.override
+  DiagnosticMetric createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticMetric getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiagnosticMetric>(create);
+  static DiagnosticMetric? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get id => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set id($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get value => $_getI64(1);
+  @$pb.TagNumber(2)
+  set value($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasValue() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearValue() => $_clearField(2);
+}
+
+class DiagnosticEvent extends $pb.GeneratedMessage {
+  factory DiagnosticEvent({
+    $fixnum.Int64? uptimeMs,
+    $core.int? sequence,
+    $core.int? id,
+    $core.int? subsystem,
+    $core.int? severity,
+    $core.int? arg0,
+    $core.int? arg1,
+  }) {
+    final result = create();
+    if (uptimeMs != null) result.uptimeMs = uptimeMs;
+    if (sequence != null) result.sequence = sequence;
+    if (id != null) result.id = id;
+    if (subsystem != null) result.subsystem = subsystem;
+    if (severity != null) result.severity = severity;
+    if (arg0 != null) result.arg0 = arg0;
+    if (arg1 != null) result.arg1 = arg1;
+    return result;
+  }
+
+  DiagnosticEvent._();
+
+  factory DiagnosticEvent.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DiagnosticEvent.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiagnosticEvent',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..a<$fixnum.Int64>(
+        1, _omitFieldNames ? '' : 'uptimeMs', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aI(2, _omitFieldNames ? '' : 'sequence', fieldType: $pb.PbFieldType.OU3)
+    ..aI(3, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
+    ..aI(4, _omitFieldNames ? '' : 'subsystem', fieldType: $pb.PbFieldType.OU3)
+    ..aI(5, _omitFieldNames ? '' : 'severity', fieldType: $pb.PbFieldType.OU3)
+    ..aI(6, _omitFieldNames ? '' : 'arg0', fieldType: $pb.PbFieldType.OU3)
+    ..aI(7, _omitFieldNames ? '' : 'arg1', fieldType: $pb.PbFieldType.OU3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticEvent clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticEvent copyWith(void Function(DiagnosticEvent) updates) =>
+      super.copyWith((message) => updates(message as DiagnosticEvent))
+          as DiagnosticEvent;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticEvent create() => DiagnosticEvent._();
+  @$core.override
+  DiagnosticEvent createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticEvent getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiagnosticEvent>(create);
+  static DiagnosticEvent? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get uptimeMs => $_getI64(0);
+  @$pb.TagNumber(1)
+  set uptimeMs($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUptimeMs() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUptimeMs() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get sequence => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set sequence($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSequence() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSequence() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get id => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set id($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasId() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearId() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get subsystem => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set subsystem($core.int value) => $_setUnsignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasSubsystem() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearSubsystem() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.int get severity => $_getIZ(4);
+  @$pb.TagNumber(5)
+  set severity($core.int value) => $_setUnsignedInt32(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasSeverity() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearSeverity() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.int get arg0 => $_getIZ(5);
+  @$pb.TagNumber(6)
+  set arg0($core.int value) => $_setUnsignedInt32(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasArg0() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearArg0() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.int get arg1 => $_getIZ(6);
+  @$pb.TagNumber(7)
+  set arg1($core.int value) => $_setUnsignedInt32(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasArg1() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearArg1() => $_clearField(7);
+}
+
+class DiagnosticTask extends $pb.GeneratedMessage {
+  factory DiagnosticTask({
+    $core.int? id,
+    $core.int? mode,
+    $fixnum.Int64? progressAgeMs,
+    $fixnum.Int64? deadlineRemainingMs,
+    $fixnum.Int64? completed,
+    $core.int? stackBytes,
+  }) {
+    final result = create();
+    if (id != null) result.id = id;
+    if (mode != null) result.mode = mode;
+    if (progressAgeMs != null) result.progressAgeMs = progressAgeMs;
+    if (deadlineRemainingMs != null)
+      result.deadlineRemainingMs = deadlineRemainingMs;
+    if (completed != null) result.completed = completed;
+    if (stackBytes != null) result.stackBytes = stackBytes;
+    return result;
+  }
+
+  DiagnosticTask._();
+
+  factory DiagnosticTask.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DiagnosticTask.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiagnosticTask',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
+    ..aI(2, _omitFieldNames ? '' : 'mode', fieldType: $pb.PbFieldType.OU3)
+    ..a<$fixnum.Int64>(
+        3, _omitFieldNames ? '' : 'progressAgeMs', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        4, _omitFieldNames ? '' : 'deadlineRemainingMs', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        5, _omitFieldNames ? '' : 'completed', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aI(6, _omitFieldNames ? '' : 'stackBytes', fieldType: $pb.PbFieldType.OU3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticTask clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticTask copyWith(void Function(DiagnosticTask) updates) =>
+      super.copyWith((message) => updates(message as DiagnosticTask))
+          as DiagnosticTask;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticTask create() => DiagnosticTask._();
+  @$core.override
+  DiagnosticTask createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticTask getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiagnosticTask>(create);
+  static DiagnosticTask? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get id => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set id($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get mode => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set mode($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMode() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMode() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get progressAgeMs => $_getI64(2);
+  @$pb.TagNumber(3)
+  set progressAgeMs($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasProgressAgeMs() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearProgressAgeMs() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $fixnum.Int64 get deadlineRemainingMs => $_getI64(3);
+  @$pb.TagNumber(4)
+  set deadlineRemainingMs($fixnum.Int64 value) => $_setInt64(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasDeadlineRemainingMs() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearDeadlineRemainingMs() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $fixnum.Int64 get completed => $_getI64(4);
+  @$pb.TagNumber(5)
+  set completed($fixnum.Int64 value) => $_setInt64(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasCompleted() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearCompleted() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.int get stackBytes => $_getIZ(5);
+  @$pb.TagNumber(6)
+  set stackBytes($core.int value) => $_setUnsignedInt32(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasStackBytes() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearStackBytes() => $_clearField(6);
+}
+
+class DiagnosticDriver extends $pb.GeneratedMessage {
+  factory DiagnosticDriver({
+    $core.int? id,
+    $fixnum.Int64? started,
+    $fixnum.Int64? completed,
+    $fixnum.Int64? timeouts,
+    $fixnum.Int64? recovered,
+    $fixnum.Int64? failed,
+    $fixnum.Int64? lastAgeMs,
+    $core.bool? inFlight,
+    $core.int? error,
+    $fixnum.Int64? errors,
+  }) {
+    final result = create();
+    if (id != null) result.id = id;
+    if (started != null) result.started = started;
+    if (completed != null) result.completed = completed;
+    if (timeouts != null) result.timeouts = timeouts;
+    if (recovered != null) result.recovered = recovered;
+    if (failed != null) result.failed = failed;
+    if (lastAgeMs != null) result.lastAgeMs = lastAgeMs;
+    if (inFlight != null) result.inFlight = inFlight;
+    if (error != null) result.error = error;
+    if (errors != null) result.errors = errors;
+    return result;
+  }
+
+  DiagnosticDriver._();
+
+  factory DiagnosticDriver.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DiagnosticDriver.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiagnosticDriver',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
+    ..a<$fixnum.Int64>(2, _omitFieldNames ? '' : 'started', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        3, _omitFieldNames ? '' : 'completed', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        4, _omitFieldNames ? '' : 'timeouts', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        5, _omitFieldNames ? '' : 'recovered', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(6, _omitFieldNames ? '' : 'failed', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        7, _omitFieldNames ? '' : 'lastAgeMs', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aOB(8, _omitFieldNames ? '' : 'inFlight')
+    ..aI(9, _omitFieldNames ? '' : 'error', fieldType: $pb.PbFieldType.OU3)
+    ..a<$fixnum.Int64>(10, _omitFieldNames ? '' : 'errors', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticDriver clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticDriver copyWith(void Function(DiagnosticDriver) updates) =>
+      super.copyWith((message) => updates(message as DiagnosticDriver))
+          as DiagnosticDriver;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticDriver create() => DiagnosticDriver._();
+  @$core.override
+  DiagnosticDriver createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticDriver getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiagnosticDriver>(create);
+  static DiagnosticDriver? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get id => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set id($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get started => $_getI64(1);
+  @$pb.TagNumber(2)
+  set started($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasStarted() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearStarted() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get completed => $_getI64(2);
+  @$pb.TagNumber(3)
+  set completed($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasCompleted() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearCompleted() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $fixnum.Int64 get timeouts => $_getI64(3);
+  @$pb.TagNumber(4)
+  set timeouts($fixnum.Int64 value) => $_setInt64(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasTimeouts() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearTimeouts() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $fixnum.Int64 get recovered => $_getI64(4);
+  @$pb.TagNumber(5)
+  set recovered($fixnum.Int64 value) => $_setInt64(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasRecovered() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearRecovered() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $fixnum.Int64 get failed => $_getI64(5);
+  @$pb.TagNumber(6)
+  set failed($fixnum.Int64 value) => $_setInt64(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasFailed() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearFailed() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $fixnum.Int64 get lastAgeMs => $_getI64(6);
+  @$pb.TagNumber(7)
+  set lastAgeMs($fixnum.Int64 value) => $_setInt64(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasLastAgeMs() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearLastAgeMs() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.bool get inFlight => $_getBF(7);
+  @$pb.TagNumber(8)
+  set inFlight($core.bool value) => $_setBool(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasInFlight() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearInFlight() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $core.int get error => $_getIZ(8);
+  @$pb.TagNumber(9)
+  set error($core.int value) => $_setUnsignedInt32(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasError() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearError() => $_clearField(9);
+
+  @$pb.TagNumber(10)
+  $fixnum.Int64 get errors => $_getI64(9);
+  @$pb.TagNumber(10)
+  set errors($fixnum.Int64 value) => $_setInt64(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasErrors() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearErrors() => $_clearField(10);
+}
+
+class DiagnosticPrevious extends $pb.GeneratedMessage {
+  factory DiagnosticPrevious({
+    $fixnum.Int64? bootId,
+    $fixnum.Int64? uptimeMs,
+    $core.int? applicationReason,
+    $core.int? rtcBootCount,
+    $core.int? restartStreak,
+    DiagnosticPrevious_PowerState? powerState,
+    $core.int? heapFree,
+    $core.int? heapLargest,
+    $core.int? heapMin,
+    $core.Iterable<DiagnosticEvent>? events,
+    $fixnum.Int64? matrixProgressAgeMs,
+    $fixnum.Int64? meshProgressAgeMs,
+    $core.int? checkpointIntervalMs,
+    $core.String? firmwareVersion,
+    $core.String? buildId,
+    $core.int? heapValidMask,
+    $core.int? taskValidMask,
+    DiagnosticPrevious_MatrixState? matrixState,
+    DiagnosticPrevious_RadioState? radioState,
+  }) {
+    final result = create();
+    if (bootId != null) result.bootId = bootId;
+    if (uptimeMs != null) result.uptimeMs = uptimeMs;
+    if (applicationReason != null) result.applicationReason = applicationReason;
+    if (rtcBootCount != null) result.rtcBootCount = rtcBootCount;
+    if (restartStreak != null) result.restartStreak = restartStreak;
+    if (powerState != null) result.powerState = powerState;
+    if (heapFree != null) result.heapFree = heapFree;
+    if (heapLargest != null) result.heapLargest = heapLargest;
+    if (heapMin != null) result.heapMin = heapMin;
+    if (events != null) result.events.addAll(events);
+    if (matrixProgressAgeMs != null)
+      result.matrixProgressAgeMs = matrixProgressAgeMs;
+    if (meshProgressAgeMs != null) result.meshProgressAgeMs = meshProgressAgeMs;
+    if (checkpointIntervalMs != null)
+      result.checkpointIntervalMs = checkpointIntervalMs;
+    if (firmwareVersion != null) result.firmwareVersion = firmwareVersion;
+    if (buildId != null) result.buildId = buildId;
+    if (heapValidMask != null) result.heapValidMask = heapValidMask;
+    if (taskValidMask != null) result.taskValidMask = taskValidMask;
+    if (matrixState != null) result.matrixState = matrixState;
+    if (radioState != null) result.radioState = radioState;
+    return result;
+  }
+
+  DiagnosticPrevious._();
+
+  factory DiagnosticPrevious.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DiagnosticPrevious.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiagnosticPrevious',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..a<$fixnum.Int64>(1, _omitFieldNames ? '' : 'bootId', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        2, _omitFieldNames ? '' : 'uptimeMs', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aI(3, _omitFieldNames ? '' : 'applicationReason',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(4, _omitFieldNames ? '' : 'rtcBootCount',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(5, _omitFieldNames ? '' : 'restartStreak',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aE<DiagnosticPrevious_PowerState>(6, _omitFieldNames ? '' : 'powerState',
+        enumValues: DiagnosticPrevious_PowerState.values)
+    ..aI(7, _omitFieldNames ? '' : 'heapFree', fieldType: $pb.PbFieldType.OU3)
+    ..aI(8, _omitFieldNames ? '' : 'heapLargest',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(9, _omitFieldNames ? '' : 'heapMin', fieldType: $pb.PbFieldType.OU3)
+    ..pPM<DiagnosticEvent>(10, _omitFieldNames ? '' : 'events',
+        subBuilder: DiagnosticEvent.create)
+    ..a<$fixnum.Int64>(
+        11, _omitFieldNames ? '' : 'matrixProgressAgeMs', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        12, _omitFieldNames ? '' : 'meshProgressAgeMs', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aI(13, _omitFieldNames ? '' : 'checkpointIntervalMs',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aOS(14, _omitFieldNames ? '' : 'firmwareVersion')
+    ..aOS(15, _omitFieldNames ? '' : 'buildId')
+    ..aI(16, _omitFieldNames ? '' : 'heapValidMask',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(17, _omitFieldNames ? '' : 'taskValidMask',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aE<DiagnosticPrevious_MatrixState>(
+        18, _omitFieldNames ? '' : 'matrixState',
+        enumValues: DiagnosticPrevious_MatrixState.values)
+    ..aE<DiagnosticPrevious_RadioState>(19, _omitFieldNames ? '' : 'radioState',
+        enumValues: DiagnosticPrevious_RadioState.values)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticPrevious clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticPrevious copyWith(void Function(DiagnosticPrevious) updates) =>
+      super.copyWith((message) => updates(message as DiagnosticPrevious))
+          as DiagnosticPrevious;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticPrevious create() => DiagnosticPrevious._();
+  @$core.override
+  DiagnosticPrevious createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticPrevious getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiagnosticPrevious>(create);
+  static DiagnosticPrevious? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get bootId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set bootId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasBootId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearBootId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get uptimeMs => $_getI64(1);
+  @$pb.TagNumber(2)
+  set uptimeMs($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasUptimeMs() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearUptimeMs() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get applicationReason => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set applicationReason($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasApplicationReason() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearApplicationReason() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get rtcBootCount => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set rtcBootCount($core.int value) => $_setUnsignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasRtcBootCount() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearRtcBootCount() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.int get restartStreak => $_getIZ(4);
+  @$pb.TagNumber(5)
+  set restartStreak($core.int value) => $_setUnsignedInt32(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasRestartStreak() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearRestartStreak() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  DiagnosticPrevious_PowerState get powerState => $_getN(5);
+  @$pb.TagNumber(6)
+  set powerState(DiagnosticPrevious_PowerState value) => $_setField(6, value);
+  @$pb.TagNumber(6)
+  $core.bool hasPowerState() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearPowerState() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.int get heapFree => $_getIZ(6);
+  @$pb.TagNumber(7)
+  set heapFree($core.int value) => $_setUnsignedInt32(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasHeapFree() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearHeapFree() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.int get heapLargest => $_getIZ(7);
+  @$pb.TagNumber(8)
+  set heapLargest($core.int value) => $_setUnsignedInt32(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasHeapLargest() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearHeapLargest() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $core.int get heapMin => $_getIZ(8);
+  @$pb.TagNumber(9)
+  set heapMin($core.int value) => $_setUnsignedInt32(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasHeapMin() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearHeapMin() => $_clearField(9);
+
+  @$pb.TagNumber(10)
+  $pb.PbList<DiagnosticEvent> get events => $_getList(9);
+
+  @$pb.TagNumber(11)
+  $fixnum.Int64 get matrixProgressAgeMs => $_getI64(10);
+  @$pb.TagNumber(11)
+  set matrixProgressAgeMs($fixnum.Int64 value) => $_setInt64(10, value);
+  @$pb.TagNumber(11)
+  $core.bool hasMatrixProgressAgeMs() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearMatrixProgressAgeMs() => $_clearField(11);
+
+  @$pb.TagNumber(12)
+  $fixnum.Int64 get meshProgressAgeMs => $_getI64(11);
+  @$pb.TagNumber(12)
+  set meshProgressAgeMs($fixnum.Int64 value) => $_setInt64(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasMeshProgressAgeMs() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearMeshProgressAgeMs() => $_clearField(12);
+
+  @$pb.TagNumber(13)
+  $core.int get checkpointIntervalMs => $_getIZ(12);
+  @$pb.TagNumber(13)
+  set checkpointIntervalMs($core.int value) => $_setUnsignedInt32(12, value);
+  @$pb.TagNumber(13)
+  $core.bool hasCheckpointIntervalMs() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearCheckpointIntervalMs() => $_clearField(13);
+
+  @$pb.TagNumber(14)
+  $core.String get firmwareVersion => $_getSZ(13);
+  @$pb.TagNumber(14)
+  set firmwareVersion($core.String value) => $_setString(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasFirmwareVersion() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearFirmwareVersion() => $_clearField(14);
+
+  @$pb.TagNumber(15)
+  $core.String get buildId => $_getSZ(14);
+  @$pb.TagNumber(15)
+  set buildId($core.String value) => $_setString(14, value);
+  @$pb.TagNumber(15)
+  $core.bool hasBuildId() => $_has(14);
+  @$pb.TagNumber(15)
+  void clearBuildId() => $_clearField(15);
+
+  @$pb.TagNumber(16)
+  $core.int get heapValidMask => $_getIZ(15);
+  @$pb.TagNumber(16)
+  set heapValidMask($core.int value) => $_setUnsignedInt32(15, value);
+  @$pb.TagNumber(16)
+  $core.bool hasHeapValidMask() => $_has(15);
+  @$pb.TagNumber(16)
+  void clearHeapValidMask() => $_clearField(16);
+
+  @$pb.TagNumber(17)
+  $core.int get taskValidMask => $_getIZ(16);
+  @$pb.TagNumber(17)
+  set taskValidMask($core.int value) => $_setUnsignedInt32(16, value);
+  @$pb.TagNumber(17)
+  $core.bool hasTaskValidMask() => $_has(16);
+  @$pb.TagNumber(17)
+  void clearTaskValidMask() => $_clearField(17);
+
+  @$pb.TagNumber(18)
+  DiagnosticPrevious_MatrixState get matrixState => $_getN(17);
+  @$pb.TagNumber(18)
+  set matrixState(DiagnosticPrevious_MatrixState value) =>
+      $_setField(18, value);
+  @$pb.TagNumber(18)
+  $core.bool hasMatrixState() => $_has(17);
+  @$pb.TagNumber(18)
+  void clearMatrixState() => $_clearField(18);
+
+  @$pb.TagNumber(19)
+  DiagnosticPrevious_RadioState get radioState => $_getN(18);
+  @$pb.TagNumber(19)
+  set radioState(DiagnosticPrevious_RadioState value) => $_setField(19, value);
+  @$pb.TagNumber(19)
+  $core.bool hasRadioState() => $_has(18);
+  @$pb.TagNumber(19)
+  void clearRadioState() => $_clearField(19);
+}
+
+class DiagnosticAggregation extends $pb.GeneratedMessage {
+  factory DiagnosticAggregation({
+    $core.int? id,
+    $fixnum.Int64? firstMs,
+    $fixnum.Int64? lastMs,
+    $fixnum.Int64? count,
+    $core.int? arg0,
+    $core.int? arg1,
+  }) {
+    final result = create();
+    if (id != null) result.id = id;
+    if (firstMs != null) result.firstMs = firstMs;
+    if (lastMs != null) result.lastMs = lastMs;
+    if (count != null) result.count = count;
+    if (arg0 != null) result.arg0 = arg0;
+    if (arg1 != null) result.arg1 = arg1;
+    return result;
+  }
+
+  DiagnosticAggregation._();
+
+  factory DiagnosticAggregation.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DiagnosticAggregation.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiagnosticAggregation',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
+    ..a<$fixnum.Int64>(2, _omitFieldNames ? '' : 'firstMs', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(3, _omitFieldNames ? '' : 'lastMs', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(4, _omitFieldNames ? '' : 'count', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aI(5, _omitFieldNames ? '' : 'arg0', fieldType: $pb.PbFieldType.OU3)
+    ..aI(6, _omitFieldNames ? '' : 'arg1', fieldType: $pb.PbFieldType.OU3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticAggregation clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticAggregation copyWith(
+          void Function(DiagnosticAggregation) updates) =>
+      super.copyWith((message) => updates(message as DiagnosticAggregation))
+          as DiagnosticAggregation;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticAggregation create() => DiagnosticAggregation._();
+  @$core.override
+  DiagnosticAggregation createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticAggregation getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiagnosticAggregation>(create);
+  static DiagnosticAggregation? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get id => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set id($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get firstMs => $_getI64(1);
+  @$pb.TagNumber(2)
+  set firstMs($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasFirstMs() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearFirstMs() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get lastMs => $_getI64(2);
+  @$pb.TagNumber(3)
+  set lastMs($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasLastMs() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearLastMs() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $fixnum.Int64 get count => $_getI64(3);
+  @$pb.TagNumber(4)
+  set count($fixnum.Int64 value) => $_setInt64(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasCount() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearCount() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.int get arg0 => $_getIZ(4);
+  @$pb.TagNumber(5)
+  set arg0($core.int value) => $_setUnsignedInt32(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasArg0() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearArg0() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.int get arg1 => $_getIZ(5);
+  @$pb.TagNumber(6)
+  set arg1($core.int value) => $_setUnsignedInt32(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasArg1() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearArg1() => $_clearField(6);
+}
+
+class DiagnosticSnapshot extends $pb.GeneratedMessage {
+  factory DiagnosticSnapshot({
+    $core.int? schemaVersion,
+    $fixnum.Int64? bootId,
+    $fixnum.Int64? uptimeMs,
+    $core.String? firmwareVersion,
+    $core.String? buildId,
+    $core.int? resetReason,
+    $core.int? powerState,
+    $core.bool? master,
+    $core.Iterable<DiagnosticMetric>? metrics,
+    $core.Iterable<DiagnosticTask>? tasks,
+    $core.Iterable<DiagnosticDriver>? drivers,
+    DiagnosticPrevious? previous,
+    $fixnum.Int64? droppedEvents,
+    $core.int? firstEventSequence,
+    $core.int? nextEventSequence,
+    $core.Iterable<DiagnosticAggregation>? aggregates,
+    $core.int? incidentSequence,
+    $fixnum.Int64? incidentId,
+  }) {
+    final result = create();
+    if (schemaVersion != null) result.schemaVersion = schemaVersion;
+    if (bootId != null) result.bootId = bootId;
+    if (uptimeMs != null) result.uptimeMs = uptimeMs;
+    if (firmwareVersion != null) result.firmwareVersion = firmwareVersion;
+    if (buildId != null) result.buildId = buildId;
+    if (resetReason != null) result.resetReason = resetReason;
+    if (powerState != null) result.powerState = powerState;
+    if (master != null) result.master = master;
+    if (metrics != null) result.metrics.addAll(metrics);
+    if (tasks != null) result.tasks.addAll(tasks);
+    if (drivers != null) result.drivers.addAll(drivers);
+    if (previous != null) result.previous = previous;
+    if (droppedEvents != null) result.droppedEvents = droppedEvents;
+    if (firstEventSequence != null)
+      result.firstEventSequence = firstEventSequence;
+    if (nextEventSequence != null) result.nextEventSequence = nextEventSequence;
+    if (aggregates != null) result.aggregates.addAll(aggregates);
+    if (incidentSequence != null) result.incidentSequence = incidentSequence;
+    if (incidentId != null) result.incidentId = incidentId;
+    return result;
+  }
+
+  DiagnosticSnapshot._();
+
+  factory DiagnosticSnapshot.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DiagnosticSnapshot.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiagnosticSnapshot',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..aI(1, _omitFieldNames ? '' : 'schemaVersion',
+        fieldType: $pb.PbFieldType.OU3)
+    ..a<$fixnum.Int64>(2, _omitFieldNames ? '' : 'bootId', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        3, _omitFieldNames ? '' : 'uptimeMs', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aOS(4, _omitFieldNames ? '' : 'firmwareVersion')
+    ..aOS(5, _omitFieldNames ? '' : 'buildId')
+    ..aI(6, _omitFieldNames ? '' : 'resetReason',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(7, _omitFieldNames ? '' : 'powerState', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(8, _omitFieldNames ? '' : 'master')
+    ..pPM<DiagnosticMetric>(9, _omitFieldNames ? '' : 'metrics',
+        subBuilder: DiagnosticMetric.create)
+    ..pPM<DiagnosticTask>(10, _omitFieldNames ? '' : 'tasks',
+        subBuilder: DiagnosticTask.create)
+    ..pPM<DiagnosticDriver>(11, _omitFieldNames ? '' : 'drivers',
+        subBuilder: DiagnosticDriver.create)
+    ..aOM<DiagnosticPrevious>(12, _omitFieldNames ? '' : 'previous',
+        subBuilder: DiagnosticPrevious.create)
+    ..a<$fixnum.Int64>(
+        13, _omitFieldNames ? '' : 'droppedEvents', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aI(14, _omitFieldNames ? '' : 'firstEventSequence',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(15, _omitFieldNames ? '' : 'nextEventSequence',
+        fieldType: $pb.PbFieldType.OU3)
+    ..pPM<DiagnosticAggregation>(16, _omitFieldNames ? '' : 'aggregates',
+        subBuilder: DiagnosticAggregation.create)
+    ..aI(17, _omitFieldNames ? '' : 'incidentSequence',
+        fieldType: $pb.PbFieldType.OU3)
+    ..a<$fixnum.Int64>(
+        18, _omitFieldNames ? '' : 'incidentId', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticSnapshot clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticSnapshot copyWith(void Function(DiagnosticSnapshot) updates) =>
+      super.copyWith((message) => updates(message as DiagnosticSnapshot))
+          as DiagnosticSnapshot;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticSnapshot create() => DiagnosticSnapshot._();
+  @$core.override
+  DiagnosticSnapshot createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticSnapshot getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiagnosticSnapshot>(create);
+  static DiagnosticSnapshot? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get schemaVersion => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set schemaVersion($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasSchemaVersion() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearSchemaVersion() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get bootId => $_getI64(1);
+  @$pb.TagNumber(2)
+  set bootId($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasBootId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearBootId() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get uptimeMs => $_getI64(2);
+  @$pb.TagNumber(3)
+  set uptimeMs($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasUptimeMs() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearUptimeMs() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get firmwareVersion => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set firmwareVersion($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasFirmwareVersion() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearFirmwareVersion() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get buildId => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set buildId($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasBuildId() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearBuildId() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.int get resetReason => $_getIZ(5);
+  @$pb.TagNumber(6)
+  set resetReason($core.int value) => $_setUnsignedInt32(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasResetReason() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearResetReason() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.int get powerState => $_getIZ(6);
+  @$pb.TagNumber(7)
+  set powerState($core.int value) => $_setUnsignedInt32(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasPowerState() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearPowerState() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.bool get master => $_getBF(7);
+  @$pb.TagNumber(8)
+  set master($core.bool value) => $_setBool(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasMaster() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearMaster() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $pb.PbList<DiagnosticMetric> get metrics => $_getList(8);
+
+  @$pb.TagNumber(10)
+  $pb.PbList<DiagnosticTask> get tasks => $_getList(9);
+
+  @$pb.TagNumber(11)
+  $pb.PbList<DiagnosticDriver> get drivers => $_getList(10);
+
+  @$pb.TagNumber(12)
+  DiagnosticPrevious get previous => $_getN(11);
+  @$pb.TagNumber(12)
+  set previous(DiagnosticPrevious value) => $_setField(12, value);
+  @$pb.TagNumber(12)
+  $core.bool hasPrevious() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearPrevious() => $_clearField(12);
+  @$pb.TagNumber(12)
+  DiagnosticPrevious ensurePrevious() => $_ensure(11);
+
+  @$pb.TagNumber(13)
+  $fixnum.Int64 get droppedEvents => $_getI64(12);
+  @$pb.TagNumber(13)
+  set droppedEvents($fixnum.Int64 value) => $_setInt64(12, value);
+  @$pb.TagNumber(13)
+  $core.bool hasDroppedEvents() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearDroppedEvents() => $_clearField(13);
+
+  @$pb.TagNumber(14)
+  $core.int get firstEventSequence => $_getIZ(13);
+  @$pb.TagNumber(14)
+  set firstEventSequence($core.int value) => $_setUnsignedInt32(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasFirstEventSequence() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearFirstEventSequence() => $_clearField(14);
+
+  @$pb.TagNumber(15)
+  $core.int get nextEventSequence => $_getIZ(14);
+  @$pb.TagNumber(15)
+  set nextEventSequence($core.int value) => $_setUnsignedInt32(14, value);
+  @$pb.TagNumber(15)
+  $core.bool hasNextEventSequence() => $_has(14);
+  @$pb.TagNumber(15)
+  void clearNextEventSequence() => $_clearField(15);
+
+  @$pb.TagNumber(16)
+  $pb.PbList<DiagnosticAggregation> get aggregates => $_getList(15);
+
+  @$pb.TagNumber(17)
+  $core.int get incidentSequence => $_getIZ(16);
+  @$pb.TagNumber(17)
+  set incidentSequence($core.int value) => $_setUnsignedInt32(16, value);
+  @$pb.TagNumber(17)
+  $core.bool hasIncidentSequence() => $_has(16);
+  @$pb.TagNumber(17)
+  void clearIncidentSequence() => $_clearField(17);
+
+  @$pb.TagNumber(18)
+  $fixnum.Int64 get incidentId => $_getI64(17);
+  @$pb.TagNumber(18)
+  set incidentId($fixnum.Int64 value) => $_setInt64(17, value);
+  @$pb.TagNumber(18)
+  $core.bool hasIncidentId() => $_has(17);
+  @$pb.TagNumber(18)
+  void clearIncidentId() => $_clearField(18);
+}
+
+class DiagnosticEvents extends $pb.GeneratedMessage {
+  factory DiagnosticEvents({
+    $fixnum.Int64? bootId,
+    $core.Iterable<DiagnosticEvent>? events,
+    $core.int? nextCursor,
+    $core.bool? complete,
+    $fixnum.Int64? dropped,
+  }) {
+    final result = create();
+    if (bootId != null) result.bootId = bootId;
+    if (events != null) result.events.addAll(events);
+    if (nextCursor != null) result.nextCursor = nextCursor;
+    if (complete != null) result.complete = complete;
+    if (dropped != null) result.dropped = dropped;
+    return result;
+  }
+
+  DiagnosticEvents._();
+
+  factory DiagnosticEvents.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DiagnosticEvents.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiagnosticEvents',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..a<$fixnum.Int64>(1, _omitFieldNames ? '' : 'bootId', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..pPM<DiagnosticEvent>(2, _omitFieldNames ? '' : 'events',
+        subBuilder: DiagnosticEvent.create)
+    ..aI(3, _omitFieldNames ? '' : 'nextCursor', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(4, _omitFieldNames ? '' : 'complete')
+    ..a<$fixnum.Int64>(5, _omitFieldNames ? '' : 'dropped', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticEvents clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticEvents copyWith(void Function(DiagnosticEvents) updates) =>
+      super.copyWith((message) => updates(message as DiagnosticEvents))
+          as DiagnosticEvents;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticEvents create() => DiagnosticEvents._();
+  @$core.override
+  DiagnosticEvents createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticEvents getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiagnosticEvents>(create);
+  static DiagnosticEvents? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get bootId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set bootId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasBootId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearBootId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $pb.PbList<DiagnosticEvent> get events => $_getList(1);
+
+  @$pb.TagNumber(3)
+  $core.int get nextCursor => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set nextCursor($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasNextCursor() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearNextCursor() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.bool get complete => $_getBF(3);
+  @$pb.TagNumber(4)
+  set complete($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasComplete() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearComplete() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $fixnum.Int64 get dropped => $_getI64(4);
+  @$pb.TagNumber(5)
+  set dropped($fixnum.Int64 value) => $_setInt64(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasDropped() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearDropped() => $_clearField(5);
+}
+
+class DiagnosticHistory extends $pb.GeneratedMessage {
+  factory DiagnosticHistory({
+    $core.int? persistentStatus,
+    $core.Iterable<DiagnosticSnapshot>? incidents,
+    $core.int? nextCursor,
+    $core.bool? complete,
+  }) {
+    final result = create();
+    if (persistentStatus != null) result.persistentStatus = persistentStatus;
+    if (incidents != null) result.incidents.addAll(incidents);
+    if (nextCursor != null) result.nextCursor = nextCursor;
+    if (complete != null) result.complete = complete;
+    return result;
+  }
+
+  DiagnosticHistory._();
+
+  factory DiagnosticHistory.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DiagnosticHistory.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiagnosticHistory',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..aI(1, _omitFieldNames ? '' : 'persistentStatus',
+        fieldType: $pb.PbFieldType.OU3)
+    ..pPM<DiagnosticSnapshot>(2, _omitFieldNames ? '' : 'incidents',
+        subBuilder: DiagnosticSnapshot.create)
+    ..aI(3, _omitFieldNames ? '' : 'nextCursor', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(4, _omitFieldNames ? '' : 'complete')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticHistory clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticHistory copyWith(void Function(DiagnosticHistory) updates) =>
+      super.copyWith((message) => updates(message as DiagnosticHistory))
+          as DiagnosticHistory;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticHistory create() => DiagnosticHistory._();
+  @$core.override
+  DiagnosticHistory createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticHistory getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiagnosticHistory>(create);
+  static DiagnosticHistory? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get persistentStatus => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set persistentStatus($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPersistentStatus() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPersistentStatus() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $pb.PbList<DiagnosticSnapshot> get incidents => $_getList(1);
+
+  @$pb.TagNumber(3)
+  $core.int get nextCursor => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set nextCursor($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasNextCursor() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearNextCursor() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.bool get complete => $_getBF(3);
+  @$pb.TagNumber(4)
+  set complete($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasComplete() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearComplete() => $_clearField(4);
+}
+
+class DiagnosticPeer extends $pb.GeneratedMessage {
+  factory DiagnosticPeer({
+    $core.List<$core.int>? nodeMac,
+    $fixnum.Int64? heartbeatReceived,
+    $fixnum.Int64? heartbeatAgeMs,
+    $fixnum.Int64? ackCount,
+    $fixnum.Int64? ackAgeMs,
+    $core.int? playbackState,
+    $core.int? transferState,
+    $core.int? transferError,
+    $fixnum.Int64? bootId,
+    $fixnum.Int64? session,
+    $fixnum.Int64? recoveryCount,
+  }) {
+    final result = create();
+    if (nodeMac != null) result.nodeMac = nodeMac;
+    if (heartbeatReceived != null) result.heartbeatReceived = heartbeatReceived;
+    if (heartbeatAgeMs != null) result.heartbeatAgeMs = heartbeatAgeMs;
+    if (ackCount != null) result.ackCount = ackCount;
+    if (ackAgeMs != null) result.ackAgeMs = ackAgeMs;
+    if (playbackState != null) result.playbackState = playbackState;
+    if (transferState != null) result.transferState = transferState;
+    if (transferError != null) result.transferError = transferError;
+    if (bootId != null) result.bootId = bootId;
+    if (session != null) result.session = session;
+    if (recoveryCount != null) result.recoveryCount = recoveryCount;
+    return result;
+  }
+
+  DiagnosticPeer._();
+
+  factory DiagnosticPeer.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DiagnosticPeer.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiagnosticPeer',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..a<$core.List<$core.int>>(
+        1, _omitFieldNames ? '' : 'nodeMac', $pb.PbFieldType.OY)
+    ..a<$fixnum.Int64>(
+        2, _omitFieldNames ? '' : 'heartbeatReceived', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        3, _omitFieldNames ? '' : 'heartbeatAgeMs', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        4, _omitFieldNames ? '' : 'ackCount', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        5, _omitFieldNames ? '' : 'ackAgeMs', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aI(6, _omitFieldNames ? '' : 'playbackState',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(7, _omitFieldNames ? '' : 'transferState',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(8, _omitFieldNames ? '' : 'transferError',
+        fieldType: $pb.PbFieldType.OU3)
+    ..a<$fixnum.Int64>(9, _omitFieldNames ? '' : 'bootId', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        10, _omitFieldNames ? '' : 'session', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        11, _omitFieldNames ? '' : 'recoveryCount', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticPeer clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticPeer copyWith(void Function(DiagnosticPeer) updates) =>
+      super.copyWith((message) => updates(message as DiagnosticPeer))
+          as DiagnosticPeer;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticPeer create() => DiagnosticPeer._();
+  @$core.override
+  DiagnosticPeer createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticPeer getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiagnosticPeer>(create);
+  static DiagnosticPeer? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.List<$core.int> get nodeMac => $_getN(0);
+  @$pb.TagNumber(1)
+  set nodeMac($core.List<$core.int> value) => $_setBytes(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasNodeMac() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearNodeMac() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get heartbeatReceived => $_getI64(1);
+  @$pb.TagNumber(2)
+  set heartbeatReceived($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasHeartbeatReceived() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearHeartbeatReceived() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get heartbeatAgeMs => $_getI64(2);
+  @$pb.TagNumber(3)
+  set heartbeatAgeMs($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasHeartbeatAgeMs() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearHeartbeatAgeMs() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $fixnum.Int64 get ackCount => $_getI64(3);
+  @$pb.TagNumber(4)
+  set ackCount($fixnum.Int64 value) => $_setInt64(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasAckCount() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearAckCount() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $fixnum.Int64 get ackAgeMs => $_getI64(4);
+  @$pb.TagNumber(5)
+  set ackAgeMs($fixnum.Int64 value) => $_setInt64(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasAckAgeMs() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearAckAgeMs() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.int get playbackState => $_getIZ(5);
+  @$pb.TagNumber(6)
+  set playbackState($core.int value) => $_setUnsignedInt32(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasPlaybackState() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearPlaybackState() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.int get transferState => $_getIZ(6);
+  @$pb.TagNumber(7)
+  set transferState($core.int value) => $_setUnsignedInt32(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasTransferState() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearTransferState() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.int get transferError => $_getIZ(7);
+  @$pb.TagNumber(8)
+  set transferError($core.int value) => $_setUnsignedInt32(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasTransferError() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearTransferError() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $fixnum.Int64 get bootId => $_getI64(8);
+  @$pb.TagNumber(9)
+  set bootId($fixnum.Int64 value) => $_setInt64(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasBootId() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearBootId() => $_clearField(9);
+
+  @$pb.TagNumber(10)
+  $fixnum.Int64 get session => $_getI64(9);
+  @$pb.TagNumber(10)
+  set session($fixnum.Int64 value) => $_setInt64(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasSession() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearSession() => $_clearField(10);
+
+  @$pb.TagNumber(11)
+  $fixnum.Int64 get recoveryCount => $_getI64(10);
+  @$pb.TagNumber(11)
+  set recoveryCount($fixnum.Int64 value) => $_setInt64(10, value);
+  @$pb.TagNumber(11)
+  $core.bool hasRecoveryCount() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearRecoveryCount() => $_clearField(11);
+}
+
+class DiagnosticPeers extends $pb.GeneratedMessage {
+  factory DiagnosticPeers({
+    $core.Iterable<DiagnosticPeer>? peers,
+    $core.int? nextCursor,
+    $core.bool? complete,
+  }) {
+    final result = create();
+    if (peers != null) result.peers.addAll(peers);
+    if (nextCursor != null) result.nextCursor = nextCursor;
+    if (complete != null) result.complete = complete;
+    return result;
+  }
+
+  DiagnosticPeers._();
+
+  factory DiagnosticPeers.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DiagnosticPeers.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiagnosticPeers',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..pPM<DiagnosticPeer>(1, _omitFieldNames ? '' : 'peers',
+        subBuilder: DiagnosticPeer.create)
+    ..aI(2, _omitFieldNames ? '' : 'nextCursor', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(3, _omitFieldNames ? '' : 'complete')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticPeers clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticPeers copyWith(void Function(DiagnosticPeers) updates) =>
+      super.copyWith((message) => updates(message as DiagnosticPeers))
+          as DiagnosticPeers;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticPeers create() => DiagnosticPeers._();
+  @$core.override
+  DiagnosticPeers createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticPeers getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiagnosticPeers>(create);
+  static DiagnosticPeers? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<DiagnosticPeer> get peers => $_getList(0);
+
+  @$pb.TagNumber(2)
+  $core.int get nextCursor => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set nextCursor($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasNextCursor() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearNextCursor() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.bool get complete => $_getBF(2);
+  @$pb.TagNumber(3)
+  set complete($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasComplete() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearComplete() => $_clearField(3);
+}
+
+class DiagnosticRequest extends $pb.GeneratedMessage {
+  factory DiagnosticRequest({
+    $core.int? requestId,
+    $core.List<$core.int>? nodeMac,
+    DiagnosticRequest_Operation? operation,
+    $core.int? cursor,
+  }) {
+    final result = create();
+    if (requestId != null) result.requestId = requestId;
+    if (nodeMac != null) result.nodeMac = nodeMac;
+    if (operation != null) result.operation = operation;
+    if (cursor != null) result.cursor = cursor;
+    return result;
+  }
+
+  DiagnosticRequest._();
+
+  factory DiagnosticRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DiagnosticRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiagnosticRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..aI(1, _omitFieldNames ? '' : 'requestId', fieldType: $pb.PbFieldType.OU3)
+    ..a<$core.List<$core.int>>(
+        2, _omitFieldNames ? '' : 'nodeMac', $pb.PbFieldType.OY)
+    ..aE<DiagnosticRequest_Operation>(3, _omitFieldNames ? '' : 'operation',
+        enumValues: DiagnosticRequest_Operation.values)
+    ..aI(4, _omitFieldNames ? '' : 'cursor', fieldType: $pb.PbFieldType.OU3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticRequest copyWith(void Function(DiagnosticRequest) updates) =>
+      super.copyWith((message) => updates(message as DiagnosticRequest))
+          as DiagnosticRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticRequest create() => DiagnosticRequest._();
+  @$core.override
+  DiagnosticRequest createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiagnosticRequest>(create);
+  static DiagnosticRequest? _defaultInstance;
+
+  /// Kept <=20 encoded bytes for MTU 23: id<=16383, mac6, op<=7, uint32 cursor.
+  @$pb.TagNumber(1)
+  $core.int get requestId => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set requestId($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasRequestId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearRequestId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.List<$core.int> get nodeMac => $_getN(1);
+  @$pb.TagNumber(2)
+  set nodeMac($core.List<$core.int> value) => $_setBytes(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasNodeMac() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearNodeMac() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  DiagnosticRequest_Operation get operation => $_getN(2);
+  @$pb.TagNumber(3)
+  set operation(DiagnosticRequest_Operation value) => $_setField(3, value);
+  @$pb.TagNumber(3)
+  $core.bool hasOperation() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearOperation() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get cursor => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set cursor($core.int value) => $_setUnsignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasCursor() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearCursor() => $_clearField(4);
+}
+
+class DiagnosticResponse extends $pb.GeneratedMessage {
+  factory DiagnosticResponse({
+    $core.int? requestId,
+    DiagnosticResponse_Status? status,
+    $core.List<$core.int>? data,
+    $core.int? offset,
+    $core.int? total,
+    $core.bool? complete,
+    $fixnum.Int64? cacheAgeMs,
+    $core.bool? cached,
+  }) {
+    final result = create();
+    if (requestId != null) result.requestId = requestId;
+    if (status != null) result.status = status;
+    if (data != null) result.data = data;
+    if (offset != null) result.offset = offset;
+    if (total != null) result.total = total;
+    if (complete != null) result.complete = complete;
+    if (cacheAgeMs != null) result.cacheAgeMs = cacheAgeMs;
+    if (cached != null) result.cached = cached;
+    return result;
+  }
+
+  DiagnosticResponse._();
+
+  factory DiagnosticResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DiagnosticResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DiagnosticResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..aI(1, _omitFieldNames ? '' : 'requestId', fieldType: $pb.PbFieldType.OU3)
+    ..aE<DiagnosticResponse_Status>(2, _omitFieldNames ? '' : 'status',
+        enumValues: DiagnosticResponse_Status.values)
+    ..a<$core.List<$core.int>>(
+        3, _omitFieldNames ? '' : 'data', $pb.PbFieldType.OY)
+    ..aI(4, _omitFieldNames ? '' : 'offset', fieldType: $pb.PbFieldType.OU3)
+    ..aI(5, _omitFieldNames ? '' : 'total', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(6, _omitFieldNames ? '' : 'complete')
+    ..a<$fixnum.Int64>(
+        7, _omitFieldNames ? '' : 'cacheAgeMs', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aOB(8, _omitFieldNames ? '' : 'cached')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DiagnosticResponse copyWith(void Function(DiagnosticResponse) updates) =>
+      super.copyWith((message) => updates(message as DiagnosticResponse))
+          as DiagnosticResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticResponse create() => DiagnosticResponse._();
+  @$core.override
+  DiagnosticResponse createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static DiagnosticResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DiagnosticResponse>(create);
+  static DiagnosticResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get requestId => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set requestId($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasRequestId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearRequestId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  DiagnosticResponse_Status get status => $_getN(1);
+  @$pb.TagNumber(2)
+  set status(DiagnosticResponse_Status value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasStatus() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearStatus() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.List<$core.int> get data => $_getN(2);
+  @$pb.TagNumber(3)
+  set data($core.List<$core.int> value) => $_setBytes(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasData() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearData() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get offset => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set offset($core.int value) => $_setUnsignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasOffset() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearOffset() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.int get total => $_getIZ(4);
+  @$pb.TagNumber(5)
+  set total($core.int value) => $_setUnsignedInt32(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasTotal() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearTotal() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.bool get complete => $_getBF(5);
+  @$pb.TagNumber(6)
+  set complete($core.bool value) => $_setBool(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasComplete() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearComplete() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $fixnum.Int64 get cacheAgeMs => $_getI64(6);
+  @$pb.TagNumber(7)
+  set cacheAgeMs($fixnum.Int64 value) => $_setInt64(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasCacheAgeMs() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearCacheAgeMs() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.bool get cached => $_getBF(7);
+  @$pb.TagNumber(8)
+  set cached($core.bool value) => $_setBool(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasCached() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearCached() => $_clearField(8);
+}
+
 const $core.bool _omitFieldNames =
     $core.bool.fromEnvironment('protobuf.omit_field_names');
 const $core.bool _omitMessageNames =
