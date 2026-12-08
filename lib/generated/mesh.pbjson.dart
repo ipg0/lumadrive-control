@@ -890,6 +890,20 @@ final $typed_data.Uint8List matrixUpdateDescriptor = $convert.base64Decode(
     'gIIAEoDVIMYWN0aXZlTW9kZUlkEjcKB3NpZ25hbHMYCSADKAsyHS5tZXNoX2ludGVyb3AuU2ln'
     'bmFsR2VuZXJhdG9yUgdzaWduYWxz');
 
+@$core.Deprecated('Use matrixGpioLabelDescriptor instead')
+const MatrixGpioLabel$json = {
+  '1': 'MatrixGpioLabel',
+  '2': [
+    {'1': 'gpio', '3': 1, '4': 1, '5': 13, '10': 'gpio'},
+    {'1': 'display_number', '3': 2, '4': 1, '5': 13, '10': 'displayNumber'},
+  ],
+};
+
+/// Descriptor for `MatrixGpioLabel`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List matrixGpioLabelDescriptor = $convert.base64Decode(
+    'Cg9NYXRyaXhHcGlvTGFiZWwSEgoEZ3BpbxgBIAEoDVIEZ3BpbxIlCg5kaXNwbGF5X251bWJlch'
+    'gCIAEoDVINZGlzcGxheU51bWJlcg==');
+
 @$core.Deprecated('Use matrixInputNodeDescriptor instead')
 const MatrixInputNode$json = {
   '1': 'MatrixInputNode',
@@ -899,6 +913,14 @@ const MatrixInputNode$json = {
     {'1': 'known', '3': 3, '4': 1, '5': 8, '10': 'known'},
     {'1': 'online', '3': 4, '4': 1, '5': 8, '10': 'online'},
     {'1': 'firmware_version', '3': 5, '4': 1, '5': 9, '10': 'firmwareVersion'},
+    {
+      '1': 'gpio_labels',
+      '3': 6,
+      '4': 3,
+      '5': 11,
+      '6': '.mesh_interop.MatrixGpioLabel',
+      '10': 'gpioLabels'
+    },
   ],
 };
 
@@ -906,7 +928,8 @@ const MatrixInputNode$json = {
 final $typed_data.Uint8List matrixInputNodeDescriptor = $convert.base64Decode(
     'Cg9NYXRyaXhJbnB1dE5vZGUSGQoIbm9kZV9tYWMYASABKAxSB25vZGVNYWMSFAoFZ3Bpb3MYAi'
     'ADKA1SBWdwaW9zEhQKBWtub3duGAMgASgIUgVrbm93bhIWCgZvbmxpbmUYBCABKAhSBm9ubGlu'
-    'ZRIpChBmaXJtd2FyZV92ZXJzaW9uGAUgASgJUg9maXJtd2FyZVZlcnNpb24=');
+    'ZRIpChBmaXJtd2FyZV92ZXJzaW9uGAUgASgJUg9maXJtd2FyZVZlcnNpb24SPgoLZ3Bpb19sYW'
+    'JlbHMYBiADKAsyHS5tZXNoX2ludGVyb3AuTWF0cml4R3Bpb0xhYmVsUgpncGlvTGFiZWxz');
 
 @$core.Deprecated('Use matrixDocumentDescriptor instead')
 const MatrixDocument$json = {

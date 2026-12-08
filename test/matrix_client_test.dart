@@ -202,11 +202,16 @@ void main() {
         revision: Int64(9),
         masterSession: Int64(10),
         nodes: [
-          MatrixInputNode(
-            nodeMac: [2, 1, 2, 3, 4, 5],
-            known: true,
-            gpios: List.generate(40, (i) => i),
-          ),
+          for (var node = 0; node < 17; ++node)
+            MatrixInputNode(
+              nodeMac: [2, 1, 2, 3, 4, node],
+              known: true,
+              gpios: List.generate(40, (i) => i),
+              gpioLabels: List.generate(
+                32,
+                (i) => MatrixGpioLabel(gpio: i, displayNumber: 1000 + i),
+              ),
+            ),
         ],
       );
       final transport = LayoutTransport(23)..document = document;
@@ -216,6 +221,7 @@ void main() {
         readLayoutResponse: transport.readResponse,
       ).readMatrix();
       expect(read, document);
+      expect(document.writeToBuffer().length, lessThanOrEqualTo(32768));
       expect(transport.frames.length, greaterThan(50));
     },
   );

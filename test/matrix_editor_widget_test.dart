@@ -33,14 +33,16 @@ void main() {
     WidgetTester tester, {
     double width = 390,
     MatrixConfig? config,
+    List<MatrixGpioLabel> slaveLabels = const [],
   }) async {
     tester.view.physicalSize = Size(width, 1100);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    final document = editorDocument(config);
+    document.nodes[1].gpioLabels.addAll(slaveLabels);
     final controller = MatrixEditorController(
-      repository: FakeMatrixEditorRepository()
-        ..document = editorDocument(config),
+      repository: FakeMatrixEditorRepository()..document = document,
       store: MemoryMatrixStore(),
       pollInterval: Duration.zero,
     );
@@ -472,7 +474,10 @@ void main() {
   testWidgets('edits a slave GPIO trigger and rejects invalid priority', (
     tester,
   ) async {
-    final editor = await open(tester);
+    final editor = await open(
+      tester,
+      slaveLabels: [MatrixGpioLabel(gpio: 12, displayNumber: 1)],
+    );
     await tester.tap(find.byKey(const ValueKey('matrix-entry-1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('entry-trigger')));
@@ -487,6 +492,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Node ·').last);
     await tester.pumpAndSettle();
+    expect(find.text('GPIO 1'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('entry-priority')));
     await tester.enterText(find.byKey(const ValueKey('entry-priority')), '256');
     FocusManager.instance.primaryFocus?.unfocus();
@@ -505,11 +511,15 @@ void main() {
     expect(trigger.kind, MatrixSource_Kind.GPIO_EDGE);
     expect(trigger.nodeMac.first, 4);
     expect(trigger.gpio, 12);
+    expect(find.textContaining('GPIO 1 ·'), findsOneWidget);
     expect(editor.config.entries.single.priority, 10);
     expect(tester.takeException(), isNull);
   });
   testWidgets('saves and reopens a node GPIO high condition', (tester) async {
-    final editor = await open(tester);
+    final editor = await open(
+      tester,
+      slaveLabels: [MatrixGpioLabel(gpio: 12, displayNumber: 42)],
+    );
     await tester.tap(find.byKey(const ValueKey('matrix-entry-1')));
     await tester.pumpAndSettle();
     final picker = find.byKey(const ValueKey('entry-mode'));
@@ -547,6 +557,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('GPIO state'), findsOneWidget);
     expect(find.text('High'), findsOneWidget);
+    expect(find.text('GPIO 42'), findsOneWidget);
   });
   testWidgets('edits an AND condition with an inverted mode', (tester) async {
     final editor = await open(tester);

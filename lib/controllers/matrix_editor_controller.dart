@@ -40,6 +40,13 @@ MatrixEffect newSimpleAnimation() => MatrixEffect(
 );
 String entryTitle(MatrixEntry entry) =>
     entry.name.isEmpty ? 'Entry ${entry.id}' : entry.name;
+String gpioInputLabel(MatrixInputNode? node, int pin) {
+  final label = node?.gpioLabels
+      .where((label) => label.gpio == pin && label.displayNumber < 65535)
+      .firstOrNull;
+  return 'GPIO ${label?.displayNumber ?? pin}';
+}
+
 String uniqueSuggestedName(String base, Iterable<String> existing) {
   final used = existing.map((name) => name.trim().toLowerCase()).toSet();
   String candidate(int index) {
@@ -73,6 +80,10 @@ bool sameMatrixEntries(MatrixConfig a, MatrixConfig b) {
 }
 
 class MatrixEditorController extends ChangeNotifier {
+  String gpioLabel(List<int> mac, int pin) => gpioInputLabel(
+    document?.nodes.where((node) => listEquals(node.nodeMac, mac)).firstOrNull,
+    pin,
+  );
   final MatrixEditorRepository repository;
   final MatrixDraftStore store;
   final Duration pollInterval;
@@ -290,7 +301,7 @@ class MatrixEditorController extends ChangeNotifier {
           .where((n) => listEquals(n.nodeMac, s.nodeMac))
           .firstOrNull;
       if (node?.known == true && !node!.gpios.contains(s.gpio)) {
-        return 'GPIO ${s.gpio} is not provisioned on its node.';
+        return '${gpioLabel(s.nodeMac, s.gpio)} is not provisioned on its node.';
       }
     }
     if (config.activeModeId != 0 &&

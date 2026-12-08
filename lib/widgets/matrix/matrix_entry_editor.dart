@@ -250,7 +250,7 @@ class _MatrixEntryEditorState extends State<MatrixEntryEditor> {
               DropdownMenuItem(
                 value: pin,
                 enabled: node?.known != true || node!.gpios.contains(pin),
-                child: Text('GPIO $pin'),
+                child: Text(gpioInputLabel(node, pin)),
               ),
           ],
           validator: (pin) => pin == null
@@ -558,7 +558,7 @@ class _MatrixEntryEditorState extends State<MatrixEntryEditor> {
                         enabled:
                             node?.known != true || node!.gpios.contains(pin),
                         child: Text(
-                          'GPIO $pin${node?.known == true && !node!.gpios.contains(pin) ? ' · not provisioned' : ''}',
+                          '${gpioInputLabel(node, pin)}${node?.known == true && !node!.gpios.contains(pin) ? ' · not provisioned' : ''}',
                         ),
                       ),
                   ],

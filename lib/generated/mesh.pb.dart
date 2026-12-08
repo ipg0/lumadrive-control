@@ -2228,6 +2228,73 @@ class MatrixUpdate extends $pb.GeneratedMessage {
   $pb.PbList<SignalGenerator> get signals => $_getList(8);
 }
 
+class MatrixGpioLabel extends $pb.GeneratedMessage {
+  factory MatrixGpioLabel({
+    $core.int? gpio,
+    $core.int? displayNumber,
+  }) {
+    final result = create();
+    if (gpio != null) result.gpio = gpio;
+    if (displayNumber != null) result.displayNumber = displayNumber;
+    return result;
+  }
+
+  MatrixGpioLabel._();
+
+  factory MatrixGpioLabel.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory MatrixGpioLabel.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'MatrixGpioLabel',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'mesh_interop'),
+      createEmptyInstance: create)
+    ..aI(1, _omitFieldNames ? '' : 'gpio', fieldType: $pb.PbFieldType.OU3)
+    ..aI(2, _omitFieldNames ? '' : 'displayNumber',
+        fieldType: $pb.PbFieldType.OU3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MatrixGpioLabel clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MatrixGpioLabel copyWith(void Function(MatrixGpioLabel) updates) =>
+      super.copyWith((message) => updates(message as MatrixGpioLabel))
+          as MatrixGpioLabel;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static MatrixGpioLabel create() => MatrixGpioLabel._();
+  @$core.override
+  MatrixGpioLabel createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static MatrixGpioLabel getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<MatrixGpioLabel>(create);
+  static MatrixGpioLabel? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get gpio => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set gpio($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasGpio() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearGpio() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get displayNumber => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set displayNumber($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDisplayNumber() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDisplayNumber() => $_clearField(2);
+}
+
 class MatrixInputNode extends $pb.GeneratedMessage {
   factory MatrixInputNode({
     $core.List<$core.int>? nodeMac,
@@ -2235,6 +2302,7 @@ class MatrixInputNode extends $pb.GeneratedMessage {
     $core.bool? known,
     $core.bool? online,
     $core.String? firmwareVersion,
+    $core.Iterable<MatrixGpioLabel>? gpioLabels,
   }) {
     final result = create();
     if (nodeMac != null) result.nodeMac = nodeMac;
@@ -2242,6 +2310,7 @@ class MatrixInputNode extends $pb.GeneratedMessage {
     if (known != null) result.known = known;
     if (online != null) result.online = online;
     if (firmwareVersion != null) result.firmwareVersion = firmwareVersion;
+    if (gpioLabels != null) result.gpioLabels.addAll(gpioLabels);
     return result;
   }
 
@@ -2264,6 +2333,8 @@ class MatrixInputNode extends $pb.GeneratedMessage {
     ..aOB(3, _omitFieldNames ? '' : 'known')
     ..aOB(4, _omitFieldNames ? '' : 'online')
     ..aOS(5, _omitFieldNames ? '' : 'firmwareVersion')
+    ..pPM<MatrixGpioLabel>(6, _omitFieldNames ? '' : 'gpioLabels',
+        subBuilder: MatrixGpioLabel.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2323,6 +2394,9 @@ class MatrixInputNode extends $pb.GeneratedMessage {
   $core.bool hasFirmwareVersion() => $_has(4);
   @$pb.TagNumber(5)
   void clearFirmwareVersion() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $pb.PbList<MatrixGpioLabel> get gpioLabels => $_getList(5);
 }
 
 class MatrixDocument extends $pb.GeneratedMessage {

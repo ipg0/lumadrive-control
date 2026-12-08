@@ -554,7 +554,7 @@ class _MatrixEditorPageState extends ConsumerState<MatrixEditorPage>
     final trigger = _editor.source(entry.sourceId),
         effect = _editor.effect(entry.effectId);
     final label = trigger?.kind == MatrixSource_Kind.GPIO_EDGE
-        ? 'GPIO ${trigger!.gpio} · ${trigger.rising ? 'rising' : 'falling'} · ${nodeSuffix(trigger.nodeMac)}'
+        ? '${_editor.gpioLabel(trigger!.nodeMac, trigger.gpio)} · ${trigger.rising ? 'rising' : 'falling'} · ${nodeSuffix(trigger.nodeMac)}'
         : trigger?.kind == MatrixSource_Kind.ON_BOOT
         ? 'On boot'
         : trigger?.kind == MatrixSource_Kind.ON_MODE_SWITCHED
