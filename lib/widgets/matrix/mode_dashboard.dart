@@ -128,48 +128,49 @@ class _ModeDashboardState extends ConsumerState<ModeDashboard> {
             LayoutBuilder(
               builder: (context, constraints) {
                 const spacing = 8.0;
-                final columns = ((constraints.maxWidth + spacing) / 72)
-                    .floor()
-                    .clamp(1, 12);
-                final tileWidth =
-                    (constraints.maxWidth - spacing * (columns - 1)) / columns;
                 final colors = Theme.of(context).colorScheme;
                 Widget tile({
                   required Key key,
                   required Widget child,
                   required bool selected,
                   required VoidCallback? onPressed,
+                  bool compact = false,
                 }) {
-                  return SizedBox(
+                  return ConstrainedBox(
                     key: key,
-                    width: tileWidth,
-                    height: 76,
-                    child: Semantics(
-                      selected: selected,
-                      child: OutlinedButton(
-                        onPressed: onPressed,
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 6,
-                          ),
-                          foregroundColor: selected
-                              ? colors.onSecondaryContainer
-                              : colors.onSurface,
-                          backgroundColor: selected
-                              ? colors.secondaryContainer
-                              : colors.surfaceContainerHigh,
-                          side: BorderSide(
-                            color: selected
-                                ? colors.secondary
-                                : colors.outlineVariant,
-                            width: selected ? 2 : 1,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                    constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                    child: IntrinsicWidth(
+                      child: SizedBox(
+                        height: 76,
+                        child: Semantics(
+                          selected: selected,
+                          child: OutlinedButton(
+                            onPressed: onPressed,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: Size(compact ? 44 : 64, 76),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: compact ? 6 : 12,
+                                vertical: 6,
+                              ),
+                              foregroundColor: selected
+                                  ? colors.onSecondaryContainer
+                                  : colors.onSurface,
+                              backgroundColor: selected
+                                  ? colors.secondaryContainer
+                                  : colors.surfaceContainerHigh,
+                              side: BorderSide(
+                                color: selected
+                                    ? colors.secondary
+                                    : colors.outlineVariant,
+                                width: selected ? 2 : 1,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: child,
                           ),
                         ),
-                        child: child,
                       ),
                     ),
                   );
@@ -183,11 +184,14 @@ class _ModeDashboardState extends ConsumerState<ModeDashboard> {
                       : () {
                           if (id != _config!.activeModeId) _save(selected: id);
                         },
-                  child: Text(
-                    name,
-                    textAlign: TextAlign.center,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
+                  child: Tooltip(
+                    message: name,
+                    child: Text(
+                      name,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 );
                 return Wrap(
@@ -201,6 +205,7 @@ class _ModeDashboardState extends ConsumerState<ModeDashboard> {
                       child: tile(
                         key: const ValueKey('add-mode'),
                         selected: false,
+                        compact: true,
                         onPressed: _busy || _config!.modes.length >= 32
                             ? null
                             : _add,

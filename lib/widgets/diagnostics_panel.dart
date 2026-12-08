@@ -152,33 +152,6 @@ Future<void> exportDiagnostics(
   }
 }
 
-class NodeDiagnosticSummary extends ConsumerWidget {
-  final String mac;
-  const NodeDiagnosticSummary(this.mac, {super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(diagnosticsControllerProvider)[mac];
-    final playback = ref
-        .read(diagnosticsControllerProvider.notifier)
-        .playbackLabel(mac);
-    final s = data?.snapshot;
-    final flags = s?.metrics
-        .where((m) => m.id == 53)
-        .firstOrNull
-        ?.value
-        .toInt();
-    return Text(
-      s == null
-          ? '$playback · ${data?.error ?? 'Diagnostics: no data'}'
-          : '$playback · ${data!.stale ? 'Monitor stale' : diagnosticMonitor(flags)}\n'
-                '${diagnosticUptime(s.uptimeMs.toInt())} · ${s.firmwareVersion} · ${data.stale ? 'Stale' : 'Diagnostics'} ${diagnosticAge(data.ageMs)} ago',
-      maxLines: 3,
-      overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.bodySmall,
-    );
-  }
-}
-
 class DiagnosticsPanel extends ConsumerStatefulWidget {
   final String mac, controllerId;
   const DiagnosticsPanel({
@@ -262,24 +235,36 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
     }
   }
 
-  Widget field(String name, Object? value) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 5),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(flex: 3, child: Text(name)),
-        const SizedBox(width: 16),
-        Expanded(
-          flex: 2,
-          child: SelectableText(
-            value == null || value.toString().isEmpty
-                ? 'No data'
-                : value.toString(),
-            textAlign: TextAlign.end,
-          ),
-        ),
-      ],
-    ),
+  Widget field(String name, Object? value) => LayoutBuilder(
+    builder: (context, constraints) {
+      final compact = constraints.maxWidth < 480;
+      final label = Text(
+        name,
+        style: compact ? Theme.of(context).textTheme.bodySmall : null,
+      );
+      final text = SelectableText(
+        value == null || value.toString().isEmpty
+            ? 'No data'
+            : value.toString(),
+        textAlign: compact ? TextAlign.start : TextAlign.end,
+      );
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: compact
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [label, const SizedBox(height: 4), text],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 3, child: label),
+                  const SizedBox(width: 16),
+                  Expanded(flex: 2, child: text),
+                ],
+              ),
+      );
+    },
   );
   Widget section(String title, List<Widget> children) => ExpansionTile(
     title: Text(title),
@@ -292,35 +277,49 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
     final data = ref.watch(diagnosticsControllerProvider)[widget.mac];
     final s = data?.fullSnapshot ?? data?.snapshot;
     return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720, maxHeight: 850),
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
-              child: Row(
+              padding: const EdgeInsets.fromLTRB(20, 8, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Text(
-                      'Diagnostics · ${widget.mac}',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Diagnostics',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Close',
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    tooltip: 'Refresh full diagnostics',
-                    onPressed: loading ? null : refresh,
-                    icon: const Icon(Icons.refresh),
-                  ),
-                  IconButton(
-                    tooltip: 'Export node JSON',
-                    onPressed: () =>
-                        exportDiagnostics(context, ref, mac: widget.mac),
-                    icon: const Icon(Icons.file_download_outlined),
-                  ),
-                  IconButton(
-                    tooltip: 'Close',
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                  SelectableText(widget.mac),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      TextButton.icon(
+                        onPressed: loading ? null : refresh,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Refresh'),
+                      ),
+                      TextButton.icon(
+                        onPressed: () =>
+                            exportDiagnostics(context, ref, mac: widget.mac),
+                        icon: const Icon(Icons.file_download_outlined),
+                        label: const Text('Export JSON'),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -348,6 +347,20 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
                       field('boot_id', s?.bootId.toStringUnsigned()),
                       field('Firmware', s?.firmwareVersion),
                       field('Build', s?.buildId),
+                      field(
+                        'Monitor',
+                        data?.snapshot == null
+                            ? 'No data'
+                            : data!.stale
+                            ? 'Stale'
+                            : diagnosticMonitor(
+                                data.snapshot?.metrics
+                                    .where((m) => m.id == 53)
+                                    .firstOrNull
+                                    ?.value
+                                    .toInt(),
+                              ),
+                      ),
                       field(
                         'Uptime',
                         s == null ? null : diagnosticUptime(s.uptimeMs.toInt()),

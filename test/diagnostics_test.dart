@@ -402,11 +402,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Offline; cached snapshot'), findsOneWidget);
       expect(find.textContaining('1000d'), findsOneWidget);
-      expect(find.textContaining('Stale'), findsOneWidget);
-      expect(
-        find.text('Export node JSON'),
-        findsNothing,
-      ); // icon tooltip, no duplicate primary button.
+      expect(find.textContaining('Stale ·'), findsOneWidget);
+      expect(find.text('Export JSON'), findsOneWidget);
       expect(tester.takeException(), isNull);
       final path = Platform.environment['DIAGNOSTICS_SCREENSHOT'];
       if (path != null) {

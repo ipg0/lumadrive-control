@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lumadrive_control/controllers/mesh_controller.dart';
@@ -61,7 +62,13 @@ void main() {
   ) async {
     final config = editorFixture()
       ..modes.addAll(
-        List.generate(5, (i) => MatrixMode(id: i + 1, name: 'Mode ${i + 1}')),
+        List.generate(
+          5,
+          (i) => MatrixMode(
+            id: i + 1,
+            name: i == 1 ? 'Testmode' : 'Mode ${i + 1}',
+          ),
+        ),
       )
       ..activeModeId = 2;
     modeRepository.document = editorDocument(config);
@@ -82,13 +89,43 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    Offset position(String key) => tester.getTopLeft(find.byKey(ValueKey(key)));
-    expect(position('mode-button-0').dy, position('mode-button-3').dy);
-    expect(
-      position('mode-button-4').dy,
-      greaterThan(position('mode-button-3').dy),
-    );
-    expect(position('add-mode').dx, greaterThan(position('mode-button-5').dx));
+    Set<double> checkLayout() {
+      final card = tester.getRect(find.byType(Card));
+      Rect? previous;
+      final rows = <double>{};
+      for (final key in [
+        for (var id = 0; id <= 5; id++) 'mode-button-$id',
+        'add-mode',
+      ]) {
+        final bounds = tester.getRect(find.byKey(ValueKey(key)));
+        expect(card.contains(bounds.topLeft), isTrue);
+        expect(card.contains(bounds.bottomRight), isTrue);
+        expect(bounds.width, greaterThanOrEqualTo(44));
+        expect(bounds.height, greaterThanOrEqualTo(44));
+        if (previous != null) {
+          expect(bounds.overlaps(previous), isFalse);
+          if (bounds.top == previous.top) {
+            expect(bounds.left, greaterThanOrEqualTo(previous.right + 8));
+          } else {
+            expect(bounds.top, greaterThanOrEqualTo(previous.bottom + 8));
+          }
+        }
+        rows.add(bounds.top);
+        previous = bounds;
+      }
+      // Short mode names must not leave the final letter on a separate line.
+      final label = tester.renderObject<RenderParagraph>(find.text('Testmode'));
+      expect(
+        label.getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: 8),
+        ),
+        hasLength(1),
+      );
+      return rows;
+    }
+
+    final initialRows = checkLayout();
+    expect(initialRows.length, greaterThan(1));
     final selected = tester.widget<Semantics>(
       find
           .descendant(
@@ -100,14 +137,10 @@ void main() {
     expect(selected.properties.selected, isTrue);
     tester.view.physicalSize = const Size(300, 900);
     await tester.pumpAndSettle();
-    expect(position('mode-button-0').dy, position('mode-button-2').dy);
-    expect(
-      position('mode-button-3').dy,
-      greaterThan(position('mode-button-2').dy),
-    );
+    expect(checkLayout().length, greaterThanOrEqualTo(initialRows.length));
     tester.view.physicalSize = const Size(600, 900);
     await tester.pumpAndSettle();
-    expect(position('mode-button-0').dy, position('add-mode').dy);
+    expect(checkLayout().length, lessThanOrEqualTo(initialRows.length));
     expect(tester.takeException(), isNull);
   });
 }

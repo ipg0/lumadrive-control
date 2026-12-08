@@ -15,6 +15,7 @@ import 'package:lumadrive_control/widgets/firmware_update_dialog.dart';
 import 'package:lumadrive_control/widgets/firmware_versions_dialog.dart';
 import 'package:lumadrive_control/widgets/node_name_dialog.dart';
 import 'package:lumadrive_control/widgets/diagnostics_panel.dart';
+import 'package:lumadrive_control/widgets/node_card.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class DeviceHomePage extends ConsumerStatefulWidget {
@@ -61,7 +62,7 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
               style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
               child: const ListTile(
                 title: Text('AA:AA:AA:AA:AA:AA'),
-                subtitle: Text('Online 1 minute ago'),
+                subtitle: Text('AA:AA:AA:AA:AA:AA'),
               ),
             ),
           );
@@ -76,69 +77,35 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
     MeshState mesh,
     Map<String, String> names,
   ) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: ElevatedButton(
-        onPressed: () {},
-        style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ListTile(
-              title: Text(
-                names[_controllerAddress] ?? mesh.masterDevice.advName,
-              ),
-              subtitle: const Text('Controller'),
-              leading: Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: const Icon(
-                  Icons.circle,
-                  color: Colors.greenAccent,
-                  size: 12,
+    return NodeCard(
+      title: names[_controllerAddress] ?? mesh.masterDevice.advName,
+      subtitle: _controllerAddress ?? mesh.masterDevice.remoteId.toLowerCase(),
+      online: true,
+      onPressed: () {},
+      actions: [
+        IconButton(
+          tooltip: 'Controller diagnostics',
+          onPressed: _controllerAddress == null
+              ? null
+              : () => _showDiagnostics(
+                  _controllerAddress!,
+                  mesh.masterDevice.remoteId,
                 ),
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: 'Controller diagnostics',
-                    onPressed: _controllerAddress == null
-                        ? null
-                        : () => _showDiagnostics(
-                            _controllerAddress!,
-                            mesh.masterDevice.remoteId,
-                          ),
-                    icon: const Icon(Icons.monitor_heart_outlined),
-                  ),
-                  IconButton(
-                    tooltip: 'Identify controller',
-                    onPressed: _identifyingNode
-                        ? null
-                        : () => _identifyNode(null),
-                    icon: const Icon(Icons.highlight_outlined),
-                  ),
-                  IconButton(
-                    tooltip: 'Rename controller',
-                    onPressed: _identifyingNode
-                        ? null
-                        : () => _renameController(
-                            mesh.masterDevice.remoteId,
-                            names,
-                          ),
-                    icon: const Icon(Icons.edit_outlined),
-                  ),
-                ],
-              ),
-            ),
-            if (_controllerAddress != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: NodeDiagnosticSummary(_controllerAddress!),
-              ),
-          ],
+          icon: const Icon(Icons.monitor_heart_outlined),
         ),
-      ),
+        IconButton(
+          tooltip: 'Identify controller',
+          onPressed: _identifyingNode ? null : () => _identifyNode(null),
+          icon: const Icon(Icons.highlight_outlined),
+        ),
+        IconButton(
+          tooltip: 'Rename controller',
+          onPressed: _identifyingNode
+              ? null
+              : () => _renameController(mesh.masterDevice.remoteId, names),
+          icon: const Icon(Icons.edit_outlined),
+        ),
+      ],
     );
   }
 
@@ -156,72 +123,32 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
         .read(meshControllerProvider.notifier)
         .getNodeOnlineStatus(node);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: ElevatedButton(
-        onPressed: () => _renameNode(mesh.masterDevice.remoteId, address, name),
-        style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ListTile(
-              leading: Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: nodeOnline
-                    ? const Icon(
-                        Icons.circle,
-                        color: Colors.greenAccent,
-                        size: 12,
-                      )
-                    : const Icon(
-                        Icons.circle,
-                        color: Colors.redAccent,
-                        size: 12,
-                      ),
-              ),
-              title: Text(
-                name ?? 'Node $address',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Text(
-                '${nodeOnline ? 'Online' : 'Offline'}${name == null ? '' : ' · $address'}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: 'Node diagnostics',
-                    onPressed: () =>
-                        _showDiagnostics(address, mesh.masterDevice.remoteId),
-                    icon: const Icon(Icons.monitor_heart_outlined),
-                  ),
-                  IconButton(
-                    tooltip: 'Identify node',
-                    onPressed: !nodeOnline || _identifyingNode
-                        ? null
-                        : () => _identifyNode(node.mac),
-                    icon: const Icon(Icons.highlight_outlined),
-                  ),
-                  IconButton(
-                    tooltip: 'Rename node',
-                    onPressed: () =>
-                        _renameNode(mesh.masterDevice.remoteId, address, name),
-                    icon: const Icon(Icons.edit_outlined),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: NodeDiagnosticSummary(address),
-            ),
-          ],
+    return NodeCard(
+      title: name ?? 'Node',
+      subtitle: address,
+      online: nodeOnline,
+      onPressed: () => _renameNode(mesh.masterDevice.remoteId, address, name),
+      actions: [
+        IconButton(
+          tooltip: 'Node diagnostics',
+          onPressed: () =>
+              _showDiagnostics(address, mesh.masterDevice.remoteId),
+          icon: const Icon(Icons.monitor_heart_outlined),
         ),
-      ),
+        IconButton(
+          tooltip: 'Identify node',
+          onPressed: !nodeOnline || _identifyingNode
+              ? null
+              : () => _identifyNode(node.mac),
+          icon: const Icon(Icons.highlight_outlined),
+        ),
+        IconButton(
+          tooltip: 'Rename node',
+          onPressed: () =>
+              _renameNode(mesh.masterDevice.remoteId, address, name),
+          icon: const Icon(Icons.edit_outlined),
+        ),
+      ],
     );
   }
 
@@ -360,13 +287,15 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
         index,
         wholeNode: true,
       );
-      if (mounted && nodeMac == null)
+      if (mounted && nodeMac == null) {
         setState(() => _controllerAddress = macBytesToString(target));
+      }
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Could not identify node: $error')),
         );
+      }
     } finally {
       if (mounted) setState(() => _identifyingNode = false);
     }
@@ -385,10 +314,11 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
       setState(() => _controllerAddress = address);
       await _renameNode(controllerId, address, names[address]);
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Could not read controller identity: $error')),
         );
+      }
     }
   }
 

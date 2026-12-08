@@ -201,7 +201,8 @@ class _MatrixEditorPageState extends ConsumerState<MatrixEditorPage>
                   ? 'Edit animation'
                   : _entry != null
                   ? 'Edit table entry'
-                  : 'Matrix & animations',
+                  : 'Matrix',
+              maxLines: 1,
             ),
             leading: _editing
                 ? IconButton(

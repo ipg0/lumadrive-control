@@ -307,6 +307,7 @@ class _MatrixEntryEditorState extends State<MatrixEntryEditor> {
                   border: OutlineInputBorder(),
                 ),
               ),
+              const SizedBox(height: 16),
               DropdownButtonFormField<int>(
                 key: const ValueKey('entry-animation'),
                 initialValue: effects.any((e) => e.id == _entry.effectId)
@@ -611,7 +612,7 @@ class _MatrixEntryEditorState extends State<MatrixEntryEditor> {
                   border: OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 24),
               DropdownButtonFormField<int>(
                 key: const ValueKey('entry-mode'),
                 initialValue: _modeId,

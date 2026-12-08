@@ -437,6 +437,7 @@ class _AnimationEditorState extends State<AnimationEditor> {
                   border: OutlineInputBorder(),
                 ),
               ),
+              const SizedBox(height: 16),
               DropdownButtonFormField<MatrixEffect_Kind>(
                 key: const ValueKey('animation-kind'),
                 initialValue: _effect.kind,
