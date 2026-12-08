@@ -457,7 +457,6 @@ class MatrixEditorController extends ChangeNotifier {
       _persist();
     } catch (e) {
       if (!_disposed && connectionGeneration == _connectionGeneration) {
-        connectionChanged(false);
         error = _message(e);
       }
     } finally {
@@ -465,6 +464,30 @@ class MatrixEditorController extends ChangeNotifier {
       _refreshDone = null;
       done.complete();
       loading = false;
+      _changed();
+    }
+  }
+
+  Future<void> discardDraft() async {
+    if (_disposed ||
+        refreshing ||
+        applying ||
+        editing ||
+        readingCurrent ||
+        document == null)
+      return;
+    _persistTimer?.cancel();
+    try {
+      await _writes;
+      await store.clear();
+      if (_disposed) return;
+      config = saved;
+      conflict = false;
+      notice = 'Local matrix draft discarded.';
+      _changed();
+      if (connected) await refresh(discardDraft: true);
+    } catch (_) {
+      notice = 'Could not discard the local draft.';
       _changed();
     }
   }

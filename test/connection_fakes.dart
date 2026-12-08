@@ -58,6 +58,7 @@ class TestBleRepository extends BleRepository {
   final connected = <String>[], disconnected = <String>[];
   Completer<bool>? permissionGate;
   bool permissions = true, rejectDiscovery = false, rejectScan = false;
+  int connectionFailures = 0;
   int scanStarts = 0;
   BleAdapterState adapter = BleAdapterState.on;
 
@@ -102,6 +103,10 @@ class TestBleRepository extends BleRepository {
   @override
   Future<void> connect(BleDevice device, {required Duration timeout}) async {
     connected.add(device.remoteId);
+    if (connectionFailures > 0) {
+      connectionFailures--;
+      throw StateError('Temporary connection failure');
+    }
     await connectGates[device.remoteId]?.future;
     connectionFor(device).add(BleConnectionState.connected);
   }

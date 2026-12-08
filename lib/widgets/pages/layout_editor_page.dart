@@ -151,6 +151,34 @@ class _LayoutEditorPageState extends ConsumerState<LayoutEditorPage>
             title: const Text('Car layout'),
             actions: [
               IconButton(
+                tooltip: 'Discard local layout draft',
+                icon: const Icon(Icons.delete_outline),
+                onPressed: !_editor.dirty || _editor.busy || _editor.refreshing
+                    ? null
+                    : () async {
+                        final discard = await showDialog<bool>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Discard layout draft?'),
+                            content: const Text(
+                              'Unsaved layout changes on this device will be discarded.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context, false),
+                                child: const Text('Cancel'),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.pop(context, true),
+                                child: const Text('Discard'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (discard == true) await _editor.discardDraft();
+                      },
+              ),
+              IconButton(
                 tooltip: 'Refresh outputs',
                 onPressed: _editor.busy ? null : () => _editor.refresh(),
                 icon: const Icon(Icons.refresh),

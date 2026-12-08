@@ -46,6 +46,8 @@ LayoutSnapshot layoutFixture({bool placed = false}) => LayoutSnapshot(
 class MemoryLayoutStore implements LayoutDraftStore {
   SavedLayoutDraft? value;
   @override
+  Future<void> clear() async => value = null;
+  @override
   Future<SavedLayoutDraft?> read() async => value;
   @override
   Future<void> save(SavedLayoutDraft draft) async {

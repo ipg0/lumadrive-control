@@ -64,6 +64,8 @@ MatrixDocument editorDocument([MatrixConfig? config]) => MatrixDocument(
 class MemoryMatrixStore implements MatrixDraftStore {
   MatrixDraft? draft;
   @override
+  Future<void> clear() async => draft = null;
+  @override
   Future<MatrixDraft?> read() async => draft;
   @override
   Future<void> save(MatrixDraft value) async {

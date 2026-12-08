@@ -214,6 +214,40 @@ class _MatrixEditorPageState extends ConsumerState<MatrixEditorPage>
                 ? null
                 : [
                     IconButton(
+                      tooltip: 'Discard local matrix draft',
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed:
+                          !_editor.dirty ||
+                              _editor.applying ||
+                              _editor.refreshing ||
+                              _editor.readingCurrent
+                          ? null
+                          : () async {
+                              final discard = await showDialog<bool>(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: const Text('Discard matrix draft?'),
+                                  content: const Text(
+                                    'Unsaved matrix and animation changes on this device will be discarded.',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, false),
+                                      child: const Text('Cancel'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, true),
+                                      child: const Text('Discard'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (discard == true) await _editor.discardDraft();
+                            },
+                    ),
+                    IconButton(
                       tooltip: 'Refresh matrix',
                       icon: const Icon(Icons.refresh),
                       onPressed: _editor.applying

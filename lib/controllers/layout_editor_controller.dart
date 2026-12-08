@@ -86,6 +86,7 @@ class LayoutEditorController extends ChangeNotifier {
   double? progress;
   MatrixStatus? deploymentStatus;
   bool _disposed = false, _refreshing = false;
+  int _connectionGeneration = 0;
   Timer? _poll, _persistTimer;
   Completer<void>? _refreshDone;
   Future<void> _writes = Future<void>.value();
@@ -113,9 +114,11 @@ class LayoutEditorController extends ChangeNotifier {
   void connectionChanged(bool available) {
     if (_disposed) return;
     if (available) {
+      connected = true;
       unawaited(refresh());
       return;
     }
+    _connectionGeneration++;
     connected = false;
     if (snapshot != null) {
       final offline = LayoutSnapshot.fromBuffer(snapshot!.writeToBuffer());
@@ -271,12 +274,14 @@ class LayoutEditorController extends ChangeNotifier {
   Future<void> refresh({bool discardDraft = false}) async {
     if (_disposed || _refreshing || busy) return;
     _refreshing = true;
+    final connectionGeneration = _connectionGeneration;
     final done = _refreshDone = Completer<void>();
     _changed();
     try {
       final response = await repository.read();
+      if (_disposed || connectionGeneration != _connectionGeneration) return;
       final status = await repository.readStatus();
-      if (_disposed) return;
+      if (_disposed || connectionGeneration != _connectionGeneration) return;
       deploymentStatus = status;
       var fresh = response.snapshot;
       final previous = snapshot;
@@ -341,10 +346,8 @@ class LayoutEditorController extends ChangeNotifier {
       if (selectedKey != null && selected == null) selectedKey = null;
       _persist();
     } catch (e) {
-      if (_disposed) return;
-      connected = false;
+      if (_disposed || connectionGeneration != _connectionGeneration) return;
       error = _message(e);
-      connectionChanged(false);
     } finally {
       _refreshing = false;
       _refreshDone = null;
@@ -353,6 +356,27 @@ class LayoutEditorController extends ChangeNotifier {
         loading = false;
         _changed();
       }
+    }
+  }
+
+  Future<void> discardDraft() async {
+    if (_disposed || busy || _refreshing || snapshot == null) return;
+    _persistTimer?.cancel();
+    try {
+      await _writes;
+      await store.clear();
+      if (_disposed) return;
+      layout = snapshot!.layout.map((row) => row.deepCopy()).toList();
+      centerIndex = snapshot!.hasCenterIndex() ? snapshot!.centerIndex : null;
+      conflict = false;
+      fieldError = null;
+      lengthError = null;
+      notice = 'Local layout draft discarded.';
+      _changed();
+      if (connected) await refresh(discardDraft: true);
+    } catch (_) {
+      notice = 'Could not discard the local draft.';
+      _changed();
     }
   }
 

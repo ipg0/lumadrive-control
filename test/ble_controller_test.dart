@@ -33,12 +33,22 @@ void main() {
   });
   BleState state() => container.read(bleControllerProvider);
 
+  test(
+    'transient connection failures are retried before reporting an error',
+    () async {
+      repository.connectionFailures = 2;
+      await controller.connectDevice(firstController);
+      expect(state(), isA<BleConnected>());
+      expect(repository.connected.length, 3);
+    },
+  );
+
   test('deferred Back cancellation wins over readiness but cannot cancel a newer attempt', () async {
     final discovery = Completer<List<BleService>>();
     repository.discoveryGates[firstController.remoteId] = discovery;
     final attempt = controller.connectDevice(firstController);
     await flush();
-      final cancelledOperation = controller.currentOperation();
+    final cancelledOperation = controller.currentOperation();
     discovery.complete([TestBleService(repository.lumadriveServiceUuid)]);
     await attempt;
     await controller.cancelAttempt(cancelledOperation);

@@ -86,11 +86,18 @@ class SavedLayoutDraft {
 abstract interface class LayoutDraftStore {
   Future<SavedLayoutDraft?> read();
   Future<void> save(SavedLayoutDraft draft);
+  Future<void> clear();
 }
 
 class FileLayoutDraftStore implements LayoutDraftStore {
   final String controllerId;
   FileLayoutDraftStore(this.controllerId);
+  @override
+  Future<void> clear() async {
+    final file = await _file();
+    if (await file.exists()) await file.delete();
+  }
+
   Future<File> _file() async {
     final root = await getApplicationSupportDirectory();
     final directory = Directory('${root.path}/layout_drafts');

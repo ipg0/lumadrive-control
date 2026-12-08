@@ -45,23 +45,26 @@ void main() {
     await editor.initialize();
   });
   tearDown(() => editor.dispose());
-  test('fallback names follow node names without being saved as output names', () async {
-    editor.place(repository.snapshot.outputs.first);
-    final row = editor.selected!;
-    expect(row.name, isEmpty);
-    expect(editor.titleFor(row), 'Strip (1) - 03:04:05');
-    editor.nodeNames = {'02:01:02:03:04:05': 'Dash L'};
-    expect(editor.titleFor(row), 'Strip (1) - Dash L');
-    await editor.flush();
-    expect(store.value!.layout.single.name, isEmpty);
-    await editor.apply();
-    expect(repository.applied!.layout.single.name, isEmpty);
-    editor.rename(editor.selectedKey!, 'My strip');
-    editor.nodeNames = {'02:01:02:03:04:05': 'Front L door'};
-    expect(editor.titleFor(editor.selected!), 'My strip');
-    editor.rename(editor.selectedKey!, '');
-    expect(editor.titleFor(editor.selected!), 'Strip (1) - Front L door');
-  });
+  test(
+    'fallback names follow node names without being saved as output names',
+    () async {
+      editor.place(repository.snapshot.outputs.first);
+      final row = editor.selected!;
+      expect(row.name, isEmpty);
+      expect(editor.titleFor(row), 'Strip (1) - 03:04:05');
+      editor.nodeNames = {'02:01:02:03:04:05': 'Dash L'};
+      expect(editor.titleFor(row), 'Strip (1) - Dash L');
+      await editor.flush();
+      expect(store.value!.layout.single.name, isEmpty);
+      await editor.apply();
+      expect(repository.applied!.layout.single.name, isEmpty);
+      editor.rename(editor.selectedKey!, 'My strip');
+      editor.nodeNames = {'02:01:02:03:04:05': 'Front L door'};
+      expect(editor.titleFor(editor.selected!), 'My strip');
+      editor.rename(editor.selectedKey!, '');
+      expect(editor.titleFor(editor.selected!), 'Strip (1) - Front L door');
+    },
+  );
   test(
     'center defaults to dash boundary and survives drafts and uploads',
     () async {
@@ -266,6 +269,7 @@ void main() {
       editor.place(repository.snapshot.outputs[0]);
       editor.rename(editor.selectedKey!, 'My strip');
       repository.disconnected = true;
+      editor.connectionChanged(false);
       await editor.refresh();
       await editor.flush();
       expect(editor.connected, isFalse);
@@ -299,6 +303,24 @@ void main() {
     await editor.refresh(discardDraft: true);
     expect(editor.conflict, isFalse);
     expect(editor.layout, isEmpty);
+  });
+  test('a read error does not mark connected outputs offline', () async {
+    repository.disconnected = true;
+    await editor.refresh();
+    expect(editor.connected, isTrue);
+    expect(editor.snapshot!.outputs.first.online, isTrue);
+    repository.disconnected = false;
+    await editor.refresh();
+    expect(editor.error, isNull);
+  });
+  test('discarding a draft offline restores its saved layout', () async {
+    editor.place(repository.snapshot.outputs.first);
+    await editor.flush();
+    editor.connectionChanged(false);
+    await editor.discardDraft();
+    expect(editor.dirty, isFalse);
+    expect(editor.layout, isEmpty);
+    expect(store.value, isNull);
   });
   test(
     'an accepted layout with a lost reply reconciles as saved on refresh',

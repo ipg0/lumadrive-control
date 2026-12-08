@@ -170,6 +170,7 @@ void main() {
     final read = editor.readCurrent();
     expect(editor.readingCurrent, isTrue);
     expect(currentCalled, isFalse);
+    editor.connectionChanged(false);
     pendingRead.completeError(StateError('Disconnected'));
     await refresh;
     await read;
@@ -193,6 +194,19 @@ void main() {
     expect(repository.applied, isNull);
     expect(editor.effect(1)!.name, 'Draft');
   });
+  test(
+    'discarding a matrix draft offline restores its saved configuration',
+    () async {
+      final original = editor.effect(1)!.name;
+      editor.saveEffect(editor.effect(1)!.deepCopy()..name = 'Draft');
+      await editor.flush();
+      editor.connectionChanged(false);
+      await editor.discardDraft();
+      expect(editor.dirty, isFalse);
+      expect(editor.effect(1)!.name, original);
+      expect(store.draft, isNull);
+    },
+  );
   test(
     'reading active state preserves the draft and blocks Apply while reading',
     () async {

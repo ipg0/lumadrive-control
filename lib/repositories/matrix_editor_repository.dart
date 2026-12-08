@@ -86,11 +86,18 @@ class MatrixDraft {
 abstract interface class MatrixDraftStore {
   Future<MatrixDraft?> read();
   Future<void> save(MatrixDraft draft);
+  Future<void> clear();
 }
 
 class FileMatrixDraftStore implements MatrixDraftStore {
   final String controllerId;
   FileMatrixDraftStore(this.controllerId);
+  @override
+  Future<void> clear() async {
+    final file = await _file();
+    if (await file.exists()) await file.delete();
+  }
+
   Future<File> _file() async {
     final root = await getApplicationSupportDirectory();
     final directory = Directory('${root.path}/matrix_drafts');

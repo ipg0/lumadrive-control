@@ -227,69 +227,92 @@ class BleController extends Notifier<BleState> {
       await _stopActivity();
       if (!_current(generation)) return;
       if (!await _prepareBluetooth(generation, device, savedDevice)) return;
-      _transportDevice = device;
-      var linked = false;
-      _connectionSub = _repository
-          .connectionState(device)
-          .listen(
-            (connection) {
-              if (!_current(generation)) return;
-              if (connection == BleConnectionState.connected) {
-                linked = true;
-              } else if (linked) {
+      for (var attempt = 0; attempt < 5; attempt++) {
+        if (!_current(generation)) return;
+        _transportDevice = device;
+        var linked = false;
+        var lostDuringSetup = false;
+        _connectionSub = _repository
+            .connectionState(device)
+            .listen(
+              (connection) {
+                if (!_current(generation)) return;
+                if (connection == BleConnectionState.connected) {
+                  linked = true;
+                } else if (linked) {
+                  if (state is BleConnecting) {
+                    lostDuringSetup = true;
+                    linked = false;
+                    return;
+                  }
+                  _fail(
+                    generation,
+                    BleError(
+                      'Disconnected from device',
+                      details: 'The connection to the controller was lost',
+                      device: device,
+                      savedDevice: savedDevice,
+                    ),
+                  );
+                }
+              },
+              onError: (Object error) {
+                if (state is BleConnecting) {
+                  lostDuringSetup = true;
+                  return;
+                }
                 _fail(
                   generation,
                   BleError(
-                    'Disconnected from device',
-                    details: 'The connection to the controller was lost',
+                    'Connection failed',
+                    details:
+                        'Check that the controller is powered on and in range',
                     device: device,
                     savedDevice: savedDevice,
                   ),
                 );
-              }
-            },
-            onError: (Object error) {
-              _fail(
-                generation,
-                BleError(
-                  'Connection failed',
-                  details:
-                      'Check that the controller is powered on and in range',
-                  device: device,
-                  savedDevice: savedDevice,
-                ),
-              );
-            },
+              },
+            );
+        try {
+          await _repository.connect(device, timeout: 10.seconds);
+          if (!_current(generation)) {
+            if (_transportDevice?.remoteId != device.remoteId) {
+              await _ignoreFailure(() => _repository.disconnect(device));
+            }
+            return;
+          }
+          linked = true;
+          final services = await _repository.discoverServices(device);
+          if (!_current(generation)) return;
+          if (lostDuringSetup) throw StateError('Connection lost during setup');
+          final service = services.firstWhere(
+            (service) =>
+                service.uuid.toLowerCase() ==
+                _repository.lumadriveServiceUuid.toLowerCase(),
+            orElse: () => throw StateError('Lumadrive service not found'),
           );
-      await _repository.connect(device, timeout: 10.seconds);
-      if (!_current(generation)) {
-        if (_transportDevice?.remoteId != device.remoteId) {
-          await _ignoreFailure(() => _repository.disconnect(device));
+          state = BleConnected(
+            device,
+            savedDevice: savedDevice,
+            lumadriveService: service,
+          );
+          try {
+            await _database.upsertDevice(
+              remoteId: device.remoteId,
+              advName: savedDevice?.advName ?? device.advName,
+              lastConnected: DateTime.now(),
+            );
+          } catch (error) {
+            debugPrint('Failed to save controller: $error');
+          }
+          return;
+        } catch (error) {
+          if (!_current(generation)) return;
+          if (attempt == 4) rethrow;
+          await _stopActivity();
+          if (!_current(generation)) return;
+          await Future<void>.delayed(const Duration(milliseconds: 350));
         }
-        return;
-      }
-      linked = true;
-      final services = await _repository.discoverServices(device);
-      if (!_current(generation)) return;
-      final service = services.firstWhere(
-        (service) =>
-            service.uuid.toLowerCase() ==
-            _repository.lumadriveServiceUuid.toLowerCase(),
-        orElse: () => throw StateError('Lumadrive service not found'),
-      );
-      state = BleConnected(
-        device,
-        savedDevice: savedDevice,
-        lumadriveService: service,
-      );
-      try {
-        await _database.upsertDevice(
-          remoteId: device.remoteId,
-          advName: savedDevice?.advName ?? device.advName,
-          lastConnected: DateTime.now(),
-        );
-      } catch (error) {
-        debugPrint('Failed to save controller: $error');
       }
     } catch (error) {
       _fail(
