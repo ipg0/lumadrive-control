@@ -80,18 +80,23 @@ enum BleAdapterState { on, off }
 
 enum BleConnectionState { connected, disconnected }
 
-class BleService {
+abstract interface class BleService {
+  String get uuid;
+}
+
+class _NativeBleService implements BleService {
+  @override
   final String uuid;
   final BluetoothService _service;
 
-  const BleService._(this.uuid, this._service);
+  const _NativeBleService(this.uuid, this._service);
 }
 
 class BleRepository {
   DiagnosticsClient? diagnosticsClient(BleService service) {
     const request = '294b8b33-57d2-bf85-dc41-5c612c9d1539';
     const response = '294b8b34-57d2-bf85-dc41-5c612c9d1539';
-    final chars = service._service.characteristics;
+    final chars = (service as _NativeBleService)._service.characteristics;
     if (!chars.any((c) => c.uuid == Guid(request)) ||
         !chars.any((c) => c.uuid == Guid(response)))
       return null;
@@ -213,7 +218,7 @@ class BleRepository {
     final services = await BluetoothDevice.fromId(device.remoteId)
         .discoverServices();
     return services
-        .map((service) => BleService._(service.uuid.toString(), service))
+        .map((service) => _NativeBleService(service.uuid.toString(), service))
         .toList(growable: false);
   }
 
@@ -221,7 +226,7 @@ class BleRepository {
     BleService service,
     Guid characteristicUuid,
   ) {
-    return service._service.characteristics.firstWhere(
+    return (service as _NativeBleService)._service.characteristics.firstWhere(
       (characteristic) => characteristic.uuid == characteristicUuid,
       orElse: () => throw Exception(
         'Characteristic $characteristicUuid not found in service ${service.uuid}',

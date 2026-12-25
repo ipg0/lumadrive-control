@@ -2,6 +2,43 @@
 
 Lumadrive Control is the control app for Lumadrive.
 
+## Developer demo
+
+Run the ordinary app screens against virtual hardware, without Bluetooth or an
+internet connection:
+
+```sh
+flutter run -t lib/main_demo.dart -d <device-id>
+```
+
+In VS Code, select **Lumadrive Demo (virtual hardware)** in Run and Debug.
+
+The demo automatically connects to one controller with two nodes, three strips
+and six independently placeable RGB LEDs. Modes, rules, animations, layout,
+identification, diagnostics and firmware updates use shared simulated device
+state. The firmware release and download are local fixtures; OTA never flashes
+hardware. Identification and light previews are recorded in the DEMO bar;
+the existing animation preview renders locally on the phone.
+
+Open the controls beside the DEMO bar to slow operations, take a node offline,
+drop/reconnect the link, change the configuration externally, fail the next
+device operation or OTA, start with an empty configuration, or reset the demo.
+An operation failure is consumed by the next request, including background reads.
+Reset replaces the entire demo session, including editors and navigation.
+
+The database and drafts live in memory, isolated from normal app data. Changes
+survive navigation and reconnects within a session; resetting or restarting the
+process restores the fixtures. The production entry point (`lib/main.dart`)
+does not import the demo or expose a user-facing switch. Use a native Flutter
+target supported by this project; this entry point does not add web support.
+
+The emulator exercises application flows and transport clients, not ESP32
+rendering, actual Bluetooth permissions/pairing, radio timing or physical LEDs.
+
+```sh
+flutter test test/demo_test.dart
+```
+
 ## Formatting hook
 
 Run `git config --local core.hooksPath .githooks` once after cloning to enable
