@@ -18,6 +18,46 @@ class MeshState {
 class MeshController extends AsyncNotifier<MeshState> {
   MatrixClient? _matrixClient;
   BleConnected? _clientConnection;
+  Future<void> _operations = Future.value();
+  void _checkClient(MatrixClient client) {
+    if (!identical(_connectedClient, client)) {
+      throw StateError('Connection changed');
+    }
+  }
+
+  Future<T> _request<T>(Future<T> Function(MatrixClient) action) async {
+    final client = _connectedClient;
+    final previous = _operations, done = Completer<void>();
+    _operations = done.future;
+    try {
+      await previous;
+      _checkClient(client);
+      final result = await action(client);
+      _checkClient(client);
+      return result;
+    } finally {
+      done.complete();
+    }
+  }
+
+  Stream<MatrixUploadProgress> _transfer(
+    Stream<MatrixUploadProgress> Function(MatrixClient) action,
+  ) async* {
+    final client = _connectedClient;
+    final previous = _operations, done = Completer<void>();
+    _operations = done.future;
+    try {
+      await previous;
+      _checkClient(client);
+      await for (final value in action(client)) {
+        _checkClient(client);
+        yield value;
+      }
+    } finally {
+      done.complete();
+    }
+  }
+
   MatrixClient get _connectedClient {
     final connection = ref.read(bleControllerProvider);
     final client = _matrixClient;
@@ -28,17 +68,17 @@ class MeshController extends AsyncNotifier<MeshState> {
   }
 
   Future<LayoutReadResult> readLayout() {
-    final client = _connectedClient;
-    return client.readLayout();
+    return _request((client) => client.readLayout());
   }
 
-  Future<MatrixDocument> readMatrix() => _connectedClient.readMatrix();
+  Future<MatrixDocument> readMatrix() =>
+      _request((client) => client.readMatrix());
   Future<MatrixDocument> readCurrentMatrix() =>
-      _connectedClient.readCurrentMatrix();
+      _request((client) => client.readCurrentMatrix());
   Stream<MatrixUploadProgress> updateMatrix(MatrixUpdate update) =>
-      _connectedClient.updateMatrix(update);
+      _transfer((client) => client.updateMatrix(update));
   Future<void> previewAnimation(int id) =>
-      _connectedClient.previewAnimation(id);
+      _request((client) => client.previewAnimation(id));
 
   Future<void> identifyOutput(
     int snapshotId,
@@ -47,29 +87,27 @@ class MeshController extends AsyncNotifier<MeshState> {
     bool reversed = false,
     bool wholeNode = false,
   }) {
-    final client = _connectedClient;
-    return client.identifyOutput(
-      snapshotId,
-      outputIndex,
-      pixelCount: pixelCount,
-      reversed: reversed,
-      wholeNode: wholeNode,
+    return _request(
+      (client) => client.identifyOutput(
+        snapshotId,
+        outputIndex,
+        pixelCount: pixelCount,
+        reversed: reversed,
+        wholeNode: wholeNode,
+      ),
     );
   }
 
   Stream<MatrixUploadProgress> uploadLayout(LayoutUpdate update) {
-    final client = _connectedClient;
-    return client.uploadLayout(update);
+    return _transfer((client) => client.uploadLayout(update));
   }
 
   Stream<MatrixUploadProgress> uploadMatrixConfig(MatrixConfig config) {
-    final client = _connectedClient;
-    return client.upload(config);
+    return _transfer((client) => client.upload(config));
   }
 
   Future<MatrixStatus> getMatrixStatus() {
-    final client = _connectedClient;
-    return client.getStatus();
+    return _request((client) => client.getStatus());
   }
 
   Stream<MatrixStatus> watchMatrixStatus() {
@@ -85,6 +123,7 @@ class MeshController extends AsyncNotifier<MeshState> {
     final generation = ++_generation;
     _matrixClient = null;
     _clientConnection = null;
+    _operations = Future.value();
     StreamSubscription<MeshInteropState>? subscription;
     ref.onDispose(() {
       if (generation == _generation) {

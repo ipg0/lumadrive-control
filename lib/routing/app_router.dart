@@ -10,6 +10,9 @@ import 'package:lumadrive_control/widgets/pages/saved_device_connection_page.dar
 import 'package:lumadrive_control/widgets/pages/device_home_page.dart';
 import 'package:lumadrive_control/widgets/pages/layout_editor_page.dart';
 import 'package:lumadrive_control/widgets/pages/matrix_editor_page.dart';
+import 'package:lumadrive_control/widgets/pages/device_shell.dart';
+import 'package:lumadrive_control/widgets/pages/light_page.dart';
+import 'package:lumadrive_control/widgets/pages/setup_page.dart';
 
 CustomTransitionPage<T> _sharedAxisTransition<T>({
   required BuildContext context,
@@ -34,7 +37,11 @@ CustomTransitionPage<T> _sharedAxisTransition<T>({
 /// while offline so its saved draft remains accessible.
 String? connectionRedirect(BleState connection, Uri uri) {
   final path = uri.path;
-  if (path == '/device/layout' || path == '/device/matrix') {
+  if (path == '/device/layout' ||
+      path == '/device/matrix' ||
+      path == '/device/devices' ||
+      path == '/device/setup' ||
+      (path == '/device' && uri.queryParameters.containsKey('controller'))) {
     final owner = uri.queryParameters['controller'];
     if (owner == null || owner.isEmpty) {
       if (connection is! BleConnected) return '/';
@@ -102,34 +109,65 @@ GoRouter createAppRouter({
       ),
     ),
     GoRoute(
-      path: '/device',
-      pageBuilder: (context, state) => _sharedAxisTransition(
-        context: context,
-        state: state,
-        child: const DeviceHomePage(),
+      path: '/device/setup',
+      builder: (context, state) => SetupPage(
+        key: ValueKey(state.uri.queryParameters['controller']),
+        controllerId: state.uri.queryParameters['controller']!,
       ),
-      routes: [
-        GoRoute(
-          path: 'matrix',
-          pageBuilder: (context, state) => _sharedAxisTransition(
-            context: context,
-            state: state,
-            child: MatrixEditorPage(
-              key: ValueKey(state.uri.queryParameters['controller']),
-              controllerId: state.uri.queryParameters['controller'],
+    ),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          DeviceShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/device',
+              builder: (context, state) => LightPage(
+                key: ValueKey(state.uri.queryParameters['controller']),
+              ),
             ),
-          ),
+          ],
         ),
-        GoRoute(
-          path: 'layout',
-          pageBuilder: (context, state) => _sharedAxisTransition(
-            context: context,
-            state: state,
-            child: LayoutEditorPage(
-              key: ValueKey(state.uri.queryParameters['controller']),
-              controllerId: state.uri.queryParameters['controller'],
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/device/matrix',
+              pageBuilder: (context, state) => _sharedAxisTransition(
+                context: context,
+                state: state,
+                child: MatrixEditorPage(
+                  key: ValueKey(state.uri.queryParameters['controller']),
+                  controllerId: state.uri.queryParameters['controller'],
+                ),
+              ),
             ),
-          ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/device/layout',
+              pageBuilder: (context, state) => _sharedAxisTransition(
+                context: context,
+                state: state,
+                child: LayoutEditorPage(
+                  key: ValueKey(state.uri.queryParameters['controller']),
+                  controllerId: state.uri.queryParameters['controller'],
+                ),
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/device/devices',
+              builder: (context, state) => DeviceHomePage(
+                key: ValueKey(state.uri.queryParameters['controller']),
+              ),
+            ),
+          ],
         ),
       ],
     ),

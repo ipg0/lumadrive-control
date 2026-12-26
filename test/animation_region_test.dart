@@ -66,6 +66,10 @@ void main() {
           ),
         ),
       );
+      final advanced = find.byKey(const ValueKey('animation-advanced'));
+      await tester.ensureVisible(advanced);
+      await tester.tap(advanced);
+      await tester.pumpAndSettle();
       final from = find.byKey(const ValueKey('animation-region-from-source'));
       await tester.ensureVisible(from);
       await tester.pumpAndSettle();

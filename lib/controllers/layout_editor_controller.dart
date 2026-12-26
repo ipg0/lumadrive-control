@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:lumadrive_control/controllers/draft_persistence.dart';
 import 'package:lumadrive_control/generated/mesh.pb.dart';
 import 'package:lumadrive_control/repositories/layout_repository.dart';
 import 'package:lumadrive_control/utils/stringify_mac.dart';
+import 'package:lumadrive_control/utils/car_positions.dart';
 
 String layoutOutputKey(
   List<int> mac,
@@ -58,9 +60,14 @@ bool _sameLayout(List<MatrixLayout> a, List<MatrixLayout> b) => listEquals(
 int automaticLayoutCenter(List<MatrixLayout> layout) {
   var extent = 0;
   int? left, right;
+  int? fullLow, fullHigh;
   for (final row in layout) {
     final low = math.min(row.from, row.to), high = math.max(row.from, row.to);
     extent = math.max(extent, high);
+    if (row.carPosition == CarPosition.DASH_FULL) {
+      fullLow = math.min(fullLow ?? low, low);
+      fullHigh = math.max(fullHigh ?? high, high);
+    }
     if (row.carPosition == CarPosition.DASH_LEFT) {
       left = math.max(left ?? 0, high);
     }
@@ -69,6 +76,7 @@ int automaticLayoutCenter(List<MatrixLayout> layout) {
     }
   }
   if (left != null && right != null) return (left + right) ~/ 2;
+  if (fullLow != null && fullHigh != null) return (fullLow + fullHigh) ~/ 2;
   return left ?? right ?? extent ~/ 2;
 }
 
@@ -87,9 +95,28 @@ class LayoutEditorController extends ChangeNotifier {
   MatrixStatus? deploymentStatus;
   bool _disposed = false, _refreshing = false;
   int _connectionGeneration = 0;
-  Timer? _poll, _persistTimer;
+  Timer? _poll;
+  bool _active = true;
+  void setActive(bool active) {
+    if (_active == active || _disposed) return;
+    _active = active;
+    _poll?.cancel();
+    _poll = null;
+    if (active && !loading) {
+      unawaited(refresh());
+      _startPolling();
+    }
+  }
+
+  void _startPolling() {
+    if (!_disposed && _active && pollInterval > Duration.zero) {
+      _poll?.cancel();
+      _poll = Timer.periodic(pollInterval, (_) => unawaited(refresh()));
+    }
+  }
+
   Completer<void>? _refreshDone;
-  Future<void> _writes = Future<void>.value();
+  late final draftPersistence = DraftPersistence(onChanged: _changed);
   final Duration pollInterval;
 
   LayoutEditorController({
@@ -115,7 +142,7 @@ class LayoutEditorController extends ChangeNotifier {
     if (_disposed) return;
     if (available) {
       connected = true;
-      unawaited(refresh());
+      if (_active) unawaited(refresh());
       return;
     }
     _connectionGeneration++;
@@ -251,7 +278,9 @@ class LayoutEditorController extends ChangeNotifier {
     return null;
   }
 
-  Future<void> initialize() async {
+  Future<void>? _initialization;
+  Future<void> initialize() => _initialization ??= _initialize();
+  Future<void> _initialize() async {
     try {
       final saved = await store.read();
       if (_disposed) return;
@@ -266,9 +295,7 @@ class LayoutEditorController extends ChangeNotifier {
       notice = 'Could not read the local draft.';
     }
     await refresh();
-    if (!_disposed && pollInterval > Duration.zero) {
-      _poll = Timer.periodic(pollInterval, (_) => unawaited(refresh()));
-    }
+    _startPolling();
   }
 
   Future<void> refresh({bool discardDraft = false}) async {
@@ -361,10 +388,8 @@ class LayoutEditorController extends ChangeNotifier {
 
   Future<void> discardDraft() async {
     if (_disposed || busy || _refreshing || snapshot == null) return;
-    _persistTimer?.cancel();
     try {
-      await _writes;
-      await store.clear();
+      await draftPersistence.clear(store.clear);
       if (_disposed) return;
       layout = snapshot!.layout.map((row) => row.deepCopy()).toList();
       centerIndex = snapshot!.hasCenterIndex() ? snapshot!.centerIndex : null;
@@ -465,6 +490,13 @@ class LayoutEditorController extends ChangeNotifier {
   }
 
   void assignPosition(String key, CarPosition position) {
+    if ((consolePositions.contains(position) ||
+            position == CarPosition.DASH_FULL) &&
+        isPointSource(outputFor(key))) {
+      fieldError = 'Choose an LED strip for this contour.';
+      _changed();
+      return;
+    }
     _replace(key, (row) => row..carPosition = position);
     arrangeCar();
   }
@@ -478,7 +510,8 @@ class LayoutEditorController extends ChangeNotifier {
       for (var i = 0; i < layout.length; i++) placementKey(layout[i]): i,
     };
     assigned.sort((a, b) {
-      final location = a.carPosition.value.compareTo(b.carPosition.value);
+      final location = carPositionOrder(a.carPosition)
+          .compareTo(carPositionOrder(b.carPosition));
       return location != 0
           ? location
           : originalOrder[placementKey(a)]!.compareTo(
@@ -629,6 +662,12 @@ class LayoutEditorController extends ChangeNotifier {
     notice = null;
     _changed();
     try {
+      await flush();
+      if (draftPersistence.state == DraftSaveState.failed) {
+        throw StateError(
+          'Save the draft on this phone before sending. Retry saving below.',
+        );
+      }
       await _refreshDone?.future;
       if (_disposed) return;
       if (!connected ||
@@ -682,16 +721,7 @@ class LayoutEditorController extends ChangeNotifier {
   }
 
   void _persist() {
-    _persistTimer?.cancel();
-    _persistTimer = Timer(
-      const Duration(milliseconds: 200),
-      () => unawaited(flush()),
-    );
-  }
-
-  Future<void> flush() {
-    _persistTimer?.cancel();
-    if (snapshot == null) return _writes;
+    if (snapshot == null) return;
     final saved = SavedLayoutDraft(
       LayoutSnapshot.fromBuffer(snapshot!.writeToBuffer()),
       layout
@@ -699,19 +729,24 @@ class LayoutEditorController extends ChangeNotifier {
           .toList(),
       centerIndex,
     );
-    _writes = _writes.then((_) => store.save(saved)).catchError((Object _) {
-      notice = 'Local draft could not be saved. Keep this screen open.';
-      _changed();
-    });
-    return _writes;
+    draftPersistence.schedule(
+      () => store.save(saved),
+      signature:
+          '${base64Encode(saved.snapshot.writeToBuffer())}:${base64Encode(LayoutUpdate(layout: saved.layout, centerIndex: saved.centerIndex).writeToBuffer())}',
+    );
+  }
+
+  Future<void> flush() {
+    _persist();
+    return draftPersistence.flush();
   }
 
   @override
   void dispose() {
     _poll?.cancel();
-    _persistTimer?.cancel();
-    unawaited(flush());
     _disposed = true;
+    unawaited(flush());
+    draftPersistence.dispose();
     super.dispose();
   }
 }

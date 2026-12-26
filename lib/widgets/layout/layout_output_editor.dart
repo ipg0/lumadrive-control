@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lumadrive_control/controllers/layout_editor_controller.dart';
+import 'package:lumadrive_control/generated/mesh.pb.dart' show CarPosition;
+import 'package:lumadrive_control/utils/car_positions.dart';
 
 class LayoutOutputEditor extends StatefulWidget {
   final LayoutEditorController controller;
@@ -90,17 +92,22 @@ class _LayoutOutputEditorState extends State<LayoutOutputEditor> {
                 style: theme.textTheme.titleMedium,
               ),
             ),
-            if (widget.advanced) IconButton(
-              tooltip: 'Remove from layout',
-              onPressed: editor.busy
-                  ? null
-                  : () => editor.remove(key, continuous: !widget.advanced),
-              icon: const Icon(Icons.delete_outline),
-            ) else TextButton.icon(
-              onPressed: editor.busy ? null : () => editor.remove(key, continuous: true),
-              icon: const Icon(Icons.delete_outline),
-              label: const Text('Remove'),
-            ),
+            if (widget.advanced)
+              IconButton(
+                tooltip: 'Remove from layout',
+                onPressed: editor.busy
+                    ? null
+                    : () => editor.remove(key, continuous: !widget.advanced),
+                icon: const Icon(Icons.delete_outline),
+              )
+            else
+              TextButton.icon(
+                onPressed: editor.busy
+                    ? null
+                    : () => editor.remove(key, continuous: true),
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Remove'),
+              ),
           ],
         ),
         const SizedBox(height: 14),
@@ -177,33 +184,45 @@ class _LayoutOutputEditorState extends State<LayoutOutputEditor> {
             ],
           ),
         const SizedBox(height: 10),
-        if (widget.advanced || point) Row(
-          children: [
-            Icon(
-              point ? Icons.lightbulb_outline : Icons.straighten,
-              size: 15,
-              color: colors.onSurfaceVariant,
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                point
-                    ? 'RGB LED ${row.sourceIndex + 1} · driver ${row.driver.value}'
-                    : '$length LEDs · ${output?.known == true ? 'configured length' : 'connect node to verify length'}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
+        if (widget.advanced || point)
+          Row(
+            children: [
+              Icon(
+                point ? Icons.lightbulb_outline : Icons.straighten,
+                size: 15,
+                color: colors.onSurfaceVariant,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  point
+                      ? 'RGB LED ${row.sourceIndex + 1} · driver ${row.driver.value}'
+                      : '$length LEDs · ${output?.known == true ? 'configured length' : 'connect node to verify length'}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         if (!point)
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: const Text('Reverse direction'),
-            subtitle: Text(widget.advanced
-                ? 'Mapping ${row.from} → ${row.to}'
-                : 'Follow the arrows on the graphic so directions flow continuously around the car. For example, left doors should flow from back to front, and right doors from front to back.'),
+            subtitle: Text(
+              consolePositions.contains(row.carPosition)
+                  ? consoleDirection(
+                      row.carPosition,
+                      reversed: row.from > row.to,
+                    )
+                  : row.carPosition == CarPosition.DASH_FULL
+                  ? (row.from > row.to
+                        ? 'Dash right → dash left.'
+                        : 'Dash left → dash right.')
+                  : widget.advanced
+                  ? 'Mapping ${row.from} → ${row.to}'
+                  : 'Follow the arrows on the graphic so directions flow continuously around the car. For example, left doors should flow from back to front, and right doors from front to back.',
+            ),
             value: row.from > row.to,
             onChanged: editable ? (_) => editor.reverse(key) : null,
           ),

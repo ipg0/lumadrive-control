@@ -44,6 +44,7 @@ class _MatrixEntryEditorState extends State<MatrixEntryEditor> {
   final List<MatrixEffect> _newEffects = [];
   MatrixEffect? _newAnimation;
   bool _automaticName = false;
+  bool _advanced = false;
   int _modeId = 0;
   static const _combinedValue = -4294967297;
   static const _gpioValue = -4294967298;
@@ -122,6 +123,8 @@ class _MatrixEntryEditorState extends State<MatrixEntryEditor> {
       }
     }
     _automaticName = _entry.id == 0 && _entry.name.isEmpty;
+    _advanced =
+        _modeId != 0 || _entry.opaqueBackground || _unsupportedCondition;
     _updateName();
   }
 
@@ -141,6 +144,49 @@ class _MatrixEntryEditorState extends State<MatrixEntryEditor> {
       widget.controller.config.entries.map(entryTitle),
     );
   }
+
+  Widget _whenPicker() => DropdownButtonFormField<MatrixSource_Kind>(
+    key: const ValueKey('entry-trigger'),
+    initialValue: _trigger.kind,
+    isExpanded: true,
+    decoration: const InputDecoration(
+      labelText: 'When',
+      border: OutlineInputBorder(),
+    ),
+    items: const [
+      DropdownMenuItem(
+        value: MatrixSource_Kind.DEFAULT_STATE,
+        child: Text('Default state'),
+      ),
+      DropdownMenuItem(
+        value: MatrixSource_Kind.GPIO_EDGE,
+        child: Text('GPIO edge'),
+      ),
+      DropdownMenuItem(
+        value: MatrixSource_Kind.ON_BOOT,
+        child: Text('On boot'),
+      ),
+      DropdownMenuItem(
+        value: MatrixSource_Kind.ON_MODE_SWITCHED,
+        child: Text('On mode switched'),
+      ),
+    ],
+    onChanged: (kind) => setState(() {
+      if (kind == MatrixSource_Kind.GPIO_EDGE) {
+        _gpioMode();
+      } else {
+        _trigger
+          ..kind = kind!
+          ..clearNodeMac()
+          ..gpio = 0
+          ..rising = false;
+      }
+      if (kind == MatrixSource_Kind.DEFAULT_STATE) {
+        _entry.opaqueBackground = false;
+      }
+      _updateName();
+    }),
+  );
 
   @override
   void dispose() {
@@ -293,9 +339,11 @@ class _MatrixEntryEditorState extends State<MatrixEntryEditor> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                widget.initial.id == 0 ? 'New table entry' : 'Edit table entry',
+                widget.initial.id == 0 ? 'New rule' : 'Edit rule',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
+              const SizedBox(height: 16),
+              _whenPicker(),
               const SizedBox(height: 16),
               TextFormField(
                 key: const ValueKey('entry-name'),
@@ -354,11 +402,58 @@ class _MatrixEntryEditorState extends State<MatrixEntryEditor> {
                       icon: const Icon(Icons.edit_outlined),
                       label: const Text('Edit animation'),
                       onPressed: effects.any((e) => e.id == _entry.effectId)
-                          ? () => setState(
-                              () => _newAnimation = effects
-                                  .firstWhere((e) => e.id == _entry.effectId)
-                                  .deepCopy(),
-                            )
+                          ? () async {
+                              final effect = effects.firstWhere(
+                                (e) => e.id == _entry.effectId,
+                              );
+                              final uses = widget.controller.config.entries
+                                  .where(
+                                    (entry) =>
+                                        entry.effectId == effect.id &&
+                                        entry.id != _entry.id,
+                                  )
+                                  .length;
+                              var copy = false;
+                              if (uses > 0) {
+                                final choice = await showDialog<bool>(
+                                  context: context,
+                                  builder: (context) => AlertDialog(
+                                    title: const Text('Shared animation'),
+                                    content: Text(
+                                      'This animation is also used by $uses other rules. Change it for every rule or make a separate copy.',
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: const Text('Cancel'),
+                                      ),
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.pop(context, false),
+                                        child: const Text('Change for all'),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () =>
+                                            Navigator.pop(context, true),
+                                        child: const Text('Make a copy'),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                                if (choice == null || !mounted) return;
+                                copy = choice;
+                              }
+                              setState(() {
+                                _newAnimation = effect.deepCopy();
+                                if (copy) {
+                                  _newAnimation!.id = 0;
+                                  _newAnimation!.name = uniqueSuggestedName(
+                                    '${animationTitle(effect)} copy',
+                                    effects.map(animationTitle),
+                                  );
+                                }
+                              });
+                            }
                           : null,
                     ),
                   ],
@@ -379,7 +474,7 @@ class _MatrixEntryEditorState extends State<MatrixEntryEditor> {
                       ? widget.controller.config.centerIndex
                       : automaticLayoutCenter(widget.controller.config.layout),
                   saveLabel: 'Use animation',
-                  previewCaption: 'Preview on this phone. Use animation selects it for this entry draft.',
+                  previewCaption: 'Preview on this phone. Use animation selects it for this rule draft.',
                   onPreview: widget.controller.previewEffect,
                   failureMessage: () => widget.controller.error,
                   onCancel: () => setState(() => _newAnimation = null),
@@ -430,65 +525,24 @@ class _MatrixEntryEditorState extends State<MatrixEntryEditor> {
                 ),
                 const SizedBox(height: 16),
               ],
-              DropdownButtonFormField<MatrixSource_Kind>(
-                key: const ValueKey('entry-trigger'),
-                initialValue: _trigger.kind,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Trigger',
-                  border: OutlineInputBorder(),
+              if (_advanced)
+                SwitchListTile(
+                  key: const ValueKey('entry-transparency'),
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Transparent background'),
+                  subtitle: Text(
+                    _trigger.kind == MatrixSource_Kind.DEFAULT_STATE
+                        ? 'Default-state entries always have a transparent background.'
+                        : 'When off, lower-priority lighting is blacked out while this entry plays.',
+                  ),
+                  value:
+                      _trigger.kind == MatrixSource_Kind.DEFAULT_STATE ||
+                      !_entry.opaqueBackground,
+                  onChanged: _trigger.kind == MatrixSource_Kind.DEFAULT_STATE
+                      ? null
+                      : (value) =>
+                            setState(() => _entry.opaqueBackground = !value),
                 ),
-                items: const [
-                  DropdownMenuItem(
-                    value: MatrixSource_Kind.DEFAULT_STATE,
-                    child: Text('Default state'),
-                  ),
-                  DropdownMenuItem(
-                    value: MatrixSource_Kind.GPIO_EDGE,
-                    child: Text('GPIO edge'),
-                  ),
-                  DropdownMenuItem(
-                    value: MatrixSource_Kind.ON_BOOT,
-                    child: Text('On boot'),
-                  ),
-                  DropdownMenuItem(
-                    value: MatrixSource_Kind.ON_MODE_SWITCHED,
-                    child: Text('On mode switched'),
-                  ),
-                ],
-                onChanged: (kind) => setState(() {
-                  if (kind == MatrixSource_Kind.GPIO_EDGE) {
-                    _gpioMode();
-                  } else {
-                    _trigger
-                      ..kind = kind!
-                      ..clearNodeMac()
-                      ..gpio = 0
-                      ..rising = false;
-                  }
-                  if (kind == MatrixSource_Kind.DEFAULT_STATE) {
-                    _entry.opaqueBackground = false;
-                  }
-                  _updateName();
-                }),
-              ),
-              SwitchListTile(
-                key: const ValueKey('entry-transparency'),
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Transparent background'),
-                subtitle: Text(
-                  _trigger.kind == MatrixSource_Kind.DEFAULT_STATE
-                      ? 'Default-state entries always have a transparent background.'
-                      : 'When off, lower-priority lighting is blacked out while this entry plays.',
-                ),
-                value:
-                    _trigger.kind == MatrixSource_Kind.DEFAULT_STATE ||
-                    !_entry.opaqueBackground,
-                onChanged: _trigger.kind == MatrixSource_Kind.DEFAULT_STATE
-                    ? null
-                    : (value) =>
-                          setState(() => _entry.opaqueBackground = !value),
-              ),
               if (_trigger.kind == MatrixSource_Kind.DEFAULT_STATE)
                 const Padding(
                   padding: EdgeInsets.only(top: 10),
@@ -599,149 +653,170 @@ class _MatrixEntryEditorState extends State<MatrixEntryEditor> {
                 ),
               ],
               const SizedBox(height: 16),
-              TextFormField(
-                key: const ValueKey('entry-priority'),
-                controller: _priority,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                validator: (value) => unsignedNumber(value, max: 255),
-                decoration: const InputDecoration(
-                  labelText: 'Priority (0–255)',
-                  helperText: 'Higher priorities render last. Equal priorities use table order.',
-                  helperMaxLines: 3,
-                  border: OutlineInputBorder(),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Additional settings'),
+                subtitle: const Text(
+                  'Conditions, priority and background blending',
                 ),
+                value: _advanced,
+                onChanged: (value) => setState(() => _advanced = value),
               ),
-              const SizedBox(height: 24),
-              DropdownButtonFormField<int>(
-                key: const ValueKey('entry-mode'),
-                initialValue: _modeId,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Condition',
-                  border: OutlineInputBorder(),
-                ),
-                items: [
-                  const DropdownMenuItem(value: 0, child: Text('Always')),
-                  const DropdownMenuItem(
-                    value: neverConditionValue,
-                    child: Text('Never (disabled)'),
-                  ),
-                  const DropdownMenuItem(
-                    value: _combinedValue,
-                    child: Text('Combined'),
-                  ),
-                  const DropdownMenuItem(
-                    value: _gpioValue,
-                    child: Text('GPIO state'),
-                  ),
-                  for (final mode in widget.controller.config.modes)
-                    DropdownMenuItem(
-                      value: mode.id,
-                      child: Text('Mode: ${mode.name}'),
+              Visibility(
+                visible: _advanced,
+                maintainState: true,
+                child: Column(
+                  children: [
+                    TextFormField(
+                      key: const ValueKey('entry-priority'),
+                      controller: _priority,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      validator: (value) => unsignedNumber(value, max: 255),
+                      decoration: const InputDecoration(
+                        labelText: 'Priority (0–255)',
+                        helperText: 'Higher priorities render last. Equal priorities use table order.',
+                        helperMaxLines: 3,
+                        border: OutlineInputBorder(),
+                      ),
                     ),
-                  for (final mode in widget.controller.config.modes)
-                    DropdownMenuItem(
-                      value: -mode.id,
-                      child: Text('Not in mode: ${mode.name}'),
+                    const SizedBox(height: 24),
+                    DropdownButtonFormField<int>(
+                      key: const ValueKey('entry-mode'),
+                      initialValue: _modeId,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Condition',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: [
+                        const DropdownMenuItem(value: 0, child: Text('Always')),
+                        const DropdownMenuItem(
+                          value: neverConditionValue,
+                          child: Text('Never (disabled)'),
+                        ),
+                        const DropdownMenuItem(
+                          value: _combinedValue,
+                          child: Text('Combined'),
+                        ),
+                        const DropdownMenuItem(
+                          value: _gpioValue,
+                          child: Text('GPIO state'),
+                        ),
+                        for (final mode in widget.controller.config.modes)
+                          DropdownMenuItem(
+                            value: mode.id,
+                            child: Text('Mode: ${mode.name}'),
+                          ),
+                        for (final mode in widget.controller.config.modes)
+                          DropdownMenuItem(
+                            value: -mode.id,
+                            child: Text('Not in mode: ${mode.name}'),
+                          ),
+                      ],
+                      onChanged: (value) => setState(() {
+                        _modeId = value ?? 0;
+                        _conditionOperator = _modeId == _combinedValue
+                            ? (_conditionOperator == 0 ? 1 : _conditionOperator)
+                            : 0;
+                        _unsupportedCondition = false;
+                      }),
                     ),
-                ],
-                onChanged: (value) => setState(() {
-                  _modeId = value ?? 0;
-                  _conditionOperator = _modeId == _combinedValue
-                      ? (_conditionOperator == 0 ? 1 : _conditionOperator)
-                      : 0;
-                  _unsupportedCondition = false;
-                }),
-              ),
-              if (_modeId == _gpioValue)
-                _gpioConditionFields(_gpioCondition, -1),
-              if (_modeId == _combinedValue) ...[
-                const SizedBox(height: 12),
-                DropdownButtonFormField<int>(
-                  key: const ValueKey('entry-condition-operator'),
-                  initialValue: _conditionOperator,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Match conditions',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 1, child: Text('All (AND)')),
-                    DropdownMenuItem(value: 2, child: Text('Any (OR)')),
-                  ],
-                  onChanged: (value) =>
-                      setState(() => _conditionOperator = value ?? 0),
-                ),
-                for (var i = 0; i < _combinedConditions.length; i++) ...[
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: DropdownButtonFormField<int>(
-                          key: ValueKey(
-                            'entry-condition-$i-${_combinedConditions[i]}',
-                          ),
-                          initialValue: _combinedConditions[i],
-                          isExpanded: true,
-                          decoration: InputDecoration(
-                            labelText: 'Condition ${i + 1}',
-                            border: const OutlineInputBorder(),
-                          ),
-                          items: [
-                            const DropdownMenuItem(
-                              value: 0,
-                              child: Text('Always'),
-                            ),
-                            const DropdownMenuItem(
-                              value: neverConditionValue,
-                              child: Text('Never (disabled)'),
-                            ),
-                            const DropdownMenuItem(
-                              value: _gpioValue,
-                              child: Text('GPIO state'),
-                            ),
-                            for (final mode in widget.controller.config.modes)
-                              DropdownMenuItem(
-                                value: mode.id,
-                                child: Text('Mode: ${mode.name}'),
+                    if (_modeId == _gpioValue)
+                      _gpioConditionFields(_gpioCondition, -1),
+                    if (_modeId == _combinedValue) ...[
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<int>(
+                        key: const ValueKey('entry-condition-operator'),
+                        initialValue: _conditionOperator,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Match conditions',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: 1, child: Text('All (AND)')),
+                          DropdownMenuItem(value: 2, child: Text('Any (OR)')),
+                        ],
+                        onChanged: (value) =>
+                            setState(() => _conditionOperator = value ?? 0),
+                      ),
+                      for (var i = 0; i < _combinedConditions.length; i++) ...[
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: DropdownButtonFormField<int>(
+                                key: ValueKey(
+                                  'entry-condition-$i-${_combinedConditions[i]}',
+                                ),
+                                initialValue: _combinedConditions[i],
+                                isExpanded: true,
+                                decoration: InputDecoration(
+                                  labelText: 'Condition ${i + 1}',
+                                  border: const OutlineInputBorder(),
+                                ),
+                                items: [
+                                  const DropdownMenuItem(
+                                    value: 0,
+                                    child: Text('Always'),
+                                  ),
+                                  const DropdownMenuItem(
+                                    value: neverConditionValue,
+                                    child: Text('Never (disabled)'),
+                                  ),
+                                  const DropdownMenuItem(
+                                    value: _gpioValue,
+                                    child: Text('GPIO state'),
+                                  ),
+                                  for (final mode
+                                      in widget.controller.config.modes)
+                                    DropdownMenuItem(
+                                      value: mode.id,
+                                      child: Text('Mode: ${mode.name}'),
+                                    ),
+                                  for (final mode
+                                      in widget.controller.config.modes)
+                                    DropdownMenuItem(
+                                      value: -mode.id,
+                                      child: Text('Not in mode: ${mode.name}'),
+                                    ),
+                                ],
+                                onChanged: (value) => setState(
+                                  () => _combinedConditions[i] = value ?? 0,
+                                ),
                               ),
-                            for (final mode in widget.controller.config.modes)
-                              DropdownMenuItem(
-                                value: -mode.id,
-                                child: Text('Not in mode: ${mode.name}'),
+                            ),
+                            if (_combinedConditions.length > 2)
+                              IconButton(
+                                tooltip: 'Remove condition',
+                                icon: const Icon(Icons.remove_circle_outline),
+                                onPressed: () => setState(() {
+                                  _combinedConditions.removeAt(i);
+                                  _combinedGpios.removeAt(i);
+                                }),
                               ),
                           ],
-                          onChanged: (value) => setState(
-                            () => _combinedConditions[i] = value ?? 0,
-                          ),
                         ),
+                        if (_combinedConditions[i] == _gpioValue)
+                          _gpioConditionFields(_combinedGpios[i], i),
+                      ],
+                      TextButton.icon(
+                        onPressed: () => setState(() {
+                          _combinedConditions.add(0);
+                          _combinedGpios.add(MatrixCondition());
+                        }),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Add condition'),
                       ),
-                      if (_combinedConditions.length > 2)
-                        IconButton(
-                          tooltip: 'Remove condition',
-                          icon: const Icon(Icons.remove_circle_outline),
-                          onPressed: () => setState(() {
-                            _combinedConditions.removeAt(i);
-                            _combinedGpios.removeAt(i);
-                          }),
-                        ),
                     ],
-                  ),
-                  if (_combinedConditions[i] == _gpioValue)
-                    _gpioConditionFields(_combinedGpios[i], i),
-                ],
-                TextButton.icon(
-                  onPressed: () => setState(() {
-                    _combinedConditions.add(0);
-                    _combinedGpios.add(MatrixCondition());
-                  }),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Add condition'),
+                    if (_unsupportedCondition)
+                      const Text(
+                        'This nested condition cannot be edited here.',
+                      ),
+                  ],
                 ),
-              ],
-              if (_unsupportedCondition)
-                const Text('This nested condition cannot be edited here.'),
+              ),
               const SizedBox(height: 16),
               Wrap(
                 alignment: WrapAlignment.end,
@@ -783,9 +858,11 @@ class _MatrixEntryEditorState extends State<MatrixEntryEditor> {
                                     : [_selection(_modeId, _gpioCondition)],
                                 _conditionOperator,
                               );
+                            } else {
+                              setState(() => _advanced = true);
                             }
                           },
-                    child: const Text('Save entry'),
+                    child: const Text('Done'),
                   ),
                 ],
               ),

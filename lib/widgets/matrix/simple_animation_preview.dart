@@ -127,7 +127,7 @@ class SimpleAnimationPreview extends StatefulWidget {
   const SimpleAnimationPreview({
     super.key,
     required this.effect,
-    this.caption = 'One cycle on your phone. Nothing is sent until Apply.',
+    this.caption = 'Local preview · no changes sent to your lights.',
     required this.canvasSize,
     this.centerIndex,
     this.signal,

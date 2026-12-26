@@ -7,17 +7,31 @@ import 'package:lumadrive_control/controllers/mesh_controller.dart';
 import 'package:lumadrive_control/generated/mesh.pb.dart';
 
 class ModeDashboard extends ConsumerStatefulWidget {
-  const ModeDashboard({super.key});
+  const ModeDashboard({super.key, this.allowCreate = true, this.onLoaded});
+  final bool allowCreate;
+  final ValueChanged<MatrixDocument>? onLoaded;
 
   @override
-  ConsumerState<ModeDashboard> createState() => _ModeDashboardState();
+  ConsumerState<ModeDashboard> createState() => ModeDashboardState();
 }
 
-class _ModeDashboardState extends ConsumerState<ModeDashboard> {
+class ModeDashboardState extends ConsumerState<ModeDashboard> {
   MatrixDocument? _document;
   MatrixConfig? _config;
   bool _busy = false;
   String? _error;
+  bool _loading = false;
+  bool _visible = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible && !_visible) Future.microtask(_load);
+    _visible = visible;
+  }
+
+  Future<void> refresh() => _load();
 
   @override
   void initState() {
@@ -26,8 +40,11 @@ class _ModeDashboardState extends ConsumerState<ModeDashboard> {
   }
 
   Future<void> _load() async {
-    if (!mounted) return;
+    if (!mounted || _loading) return;
+    _loading = true;
     try {
+      await ref.read(meshControllerProvider.future);
+      if (!mounted) return;
       final document = await ref
           .read(meshControllerProvider.notifier)
           .readCurrentMatrix();
@@ -37,8 +54,11 @@ class _ModeDashboardState extends ConsumerState<ModeDashboard> {
         _config = MatrixConfig.fromBuffer(document.config);
         _error = null;
       });
+      widget.onLoaded?.call(document);
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
+    } finally {
+      _loading = false;
     }
   }
 
@@ -118,13 +138,39 @@ class _ModeDashboardState extends ConsumerState<ModeDashboard> {
           Text('Mode', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 12),
           if (_error != null)
-            Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+                TextButton(onPressed: _load, child: const Text('Retry')),
+              ],
             ),
-          if (_document == null && _error == null)
-            const LinearProgressIndicator(),
-          if (_config != null)
+          if (_config != null &&
+              !widget.allowCreate &&
+              _config!.modes.length > 6)
+            DropdownButtonFormField<int>(
+              initialValue: _config!.activeModeId,
+              key: ValueKey('active-mode-${_config!.activeModeId}'),
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Active mode'),
+              items: [
+                const DropdownMenuItem(value: 0, child: Text('Default')),
+                for (final mode in _config!.modes)
+                  DropdownMenuItem(
+                    value: mode.id,
+                    child: Text(mode.name, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: _busy
+                  ? null
+                  : (id) {
+                      if (id != null) _save(selected: id);
+                    },
+            )
+          else if (_config != null)
             LayoutBuilder(
               builder: (context, constraints) {
                 const spacing = 8.0;
@@ -200,34 +246,40 @@ class _ModeDashboardState extends ConsumerState<ModeDashboard> {
                   children: [
                     mode(0, 'Default'),
                     for (final item in _config!.modes) mode(item.id, item.name),
-                    Tooltip(
-                      message: 'Create mode',
-                      child: tile(
-                        key: const ValueKey('add-mode'),
-                        selected: false,
-                        compact: true,
-                        onPressed: _busy || _config!.modes.length >= 32
-                            ? null
-                            : _add,
-                        child: const Icon(
-                          Icons.add,
-                          size: 32,
-                          semanticLabel: 'Create mode',
+                    if (widget.allowCreate)
+                      Tooltip(
+                        message: 'Create mode',
+                        child: tile(
+                          key: const ValueKey('add-mode'),
+                          selected: false,
+                          compact: true,
+                          onPressed: _busy || _config!.modes.length >= 32
+                              ? null
+                              : _add,
+                          child: const Icon(
+                            Icons.add,
+                            size: 32,
+                            semanticLabel: 'Create mode',
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 );
               },
             ),
-          if (_busy) ...[
+          if (!widget.allowCreate) ...[
             const SizedBox(height: 12),
-            const LinearProgressIndicator(),
+            Text(
+              'Edit modes in Scenarios.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
-          if (_error != null)
-            TextButton(
-              onPressed: _busy ? null : _load,
-              child: const Text('Retry'),
+          if (_busy || (_document == null && _error == null))
+            const Padding(
+              padding: EdgeInsets.only(top: 12),
+              child: LinearProgressIndicator(),
             ),
         ],
       ),

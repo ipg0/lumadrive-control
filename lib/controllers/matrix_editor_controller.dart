@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:lumadrive_control/controllers/draft_persistence.dart';
 import 'package:lumadrive_control/generated/mesh.pb.dart';
 import 'package:lumadrive_control/repositories/matrix_editor_repository.dart';
 import 'package:lumadrive_control/utils/gradient_palette.dart';
@@ -79,6 +80,11 @@ bool sameMatrixEntries(MatrixConfig a, MatrixConfig b) {
   return listEquals(entries(a).writeToBuffer(), entries(b).writeToBuffer());
 }
 
+bool sameModeDefinitions(MatrixConfig a, MatrixConfig b) => listEquals(
+  MatrixUpdate(modes: a.modes).writeToBuffer(),
+  MatrixUpdate(modes: b.modes).writeToBuffer(),
+);
+
 class MatrixEditorController extends ChangeNotifier {
   String gpioLabel(List<int> mac, int pin) => gpioInputLabel(
     document?.nodes.where((node) => listEquals(node.nodeMac, mac)).firstOrNull,
@@ -102,9 +108,75 @@ class MatrixEditorController extends ChangeNotifier {
   double? progress;
   bool _disposed = false;
   int _connectionGeneration = 0;
-  Timer? _poll, _persistTimer;
+  Timer? _poll;
+  bool _active = true;
+  void setActive(bool active) {
+    if (_active == active || _disposed) return;
+    _active = active;
+    _poll?.cancel();
+    _poll = null;
+    if (active && !loading) {
+      unawaited(refresh());
+      _startPolling();
+    }
+  }
+
+  void _startPolling() {
+    if (!_disposed && _active && pollInterval > Duration.zero) {
+      _poll?.cancel();
+      _poll = Timer.periodic(pollInterval, (_) => unawaited(refresh()));
+    }
+  }
+
   Completer<void>? _refreshDone;
-  Future<void> _writes = Future.value();
+  late final draftPersistence = DraftPersistence(onChanged: _changed);
+  MatrixConfig? _formDraft, _formSaved;
+  void beginForm() {
+    _formDraft = config.deepCopy();
+    _formSaved = saved;
+    editing = true;
+  }
+
+  void endForm({bool discard = false}) {
+    if (discard && _formDraft != null && _formSaved != null) {
+      config = _restoredForm();
+    }
+    editing = false;
+    _formDraft = _formSaved = null;
+    _persist();
+    _changed();
+  }
+
+  MatrixConfig _restoredForm() {
+    final restored = _formDraft!.deepCopy(), current = saved;
+    // Save and test is permanent. Cancel only rolls back local form changes.
+    for (final effect in current.effects) {
+      final before = _formSaved!.effects
+          .where((e) => e.id == effect.id)
+          .firstOrNull;
+      if (before == effect) continue;
+      final index = restored.effects.indexWhere((e) => e.id == effect.id);
+      if (index < 0) {
+        restored.effects.add(effect.deepCopy());
+      } else {
+        restored.effects[index] = effect.deepCopy();
+      }
+    }
+    for (final signal in current.signals) {
+      final before = _formSaved!.signals
+          .where((s) => s.id == signal.id)
+          .firstOrNull;
+      if (before == signal) continue;
+      final index = restored.signals.indexWhere((s) => s.id == signal.id);
+      if (index < 0) {
+        restored.signals.add(signal.deepCopy());
+      } else {
+        restored.signals[index] = signal.deepCopy();
+      }
+    }
+    return restored;
+  }
+
   MatrixEditorController({
     required this.repository,
     required this.store,
@@ -360,7 +432,9 @@ class MatrixEditorController extends ChangeNotifier {
     return null;
   }
 
-  Future<void> initialize() async {
+  Future<void>? _initialization;
+  Future<void> initialize() => _initialization ??= _initialize();
+  Future<void> _initialize() async {
     try {
       final draft = await store.read();
       if (_disposed) return;
@@ -374,17 +448,15 @@ class MatrixEditorController extends ChangeNotifier {
       notice = 'Could not read the local draft.';
     }
     await refresh();
-    if (!_disposed && pollInterval > Duration.zero) {
-      _poll = Timer.periodic(pollInterval, (_) => unawaited(refresh()));
-    }
+    _startPolling();
   }
 
   void connectionChanged(bool available) {
     if (_disposed) return;
     connected = available;
-    if (available) {
+    if (available && _active) {
       unawaited(refresh());
-    } else {
+    } else if (!available) {
       _connectionGeneration++;
       if (document != null) {
         final offline = document!.deepCopy();
@@ -437,7 +509,10 @@ class MatrixEditorController extends ChangeNotifier {
         config = incoming;
         conflict = false;
       } else if (listEquals(previous.masterMac, fresh.masterMac) &&
-          sameMatrixEntries(saved, incoming)) {
+          sameMatrixEntries(saved, incoming) &&
+          _canMergeModes(incoming)) {
+        final keepModes = !sameModeDefinitions(config, saved);
+        final keepActive = config.activeModeId != saved.activeModeId;
         document = fresh;
         config.layout
           ..clear()
@@ -447,10 +522,12 @@ class MatrixEditorController extends ChangeNotifier {
         } else {
           config.clearCenterIndex();
         }
-        config.modes
-          ..clear()
-          ..addAll(incoming.modes.map((mode) => mode.deepCopy()));
-        config.activeModeId = incoming.activeModeId;
+        if (!keepModes) {
+          config.modes
+            ..clear()
+            ..addAll(incoming.modes.map((mode) => mode.deepCopy()));
+        }
+        if (!keepActive) config.activeModeId = incoming.activeModeId;
         conflict = false;
       } else {
         conflict = true;
@@ -479,18 +556,35 @@ class MatrixEditorController extends ChangeNotifier {
     }
   }
 
+  bool _canMergeModes(MatrixConfig incoming) {
+    final base = saved;
+    final localModes = !sameModeDefinitions(config, base);
+    final remoteModes = !sameModeDefinitions(incoming, base);
+    if (localModes && remoteModes && !sameModeDefinitions(config, incoming)) {
+      return false;
+    }
+    final localActive = config.activeModeId != base.activeModeId;
+    if (localActive &&
+        incoming.activeModeId != base.activeModeId &&
+        config.activeModeId != incoming.activeModeId) {
+      return false;
+    }
+    final modes = localModes ? config.modes : incoming.modes;
+    final active = localActive ? config.activeModeId : incoming.activeModeId;
+    return active == 0 || modes.any((mode) => mode.id == active);
+  }
+
   Future<void> discardDraft() async {
     if (_disposed ||
         refreshing ||
         applying ||
         editing ||
         readingCurrent ||
-        document == null)
+        document == null) {
       return;
-    _persistTimer?.cancel();
+    }
     try {
-      await _writes;
-      await store.clear();
+      await draftPersistence.clear(store.clear);
       if (_disposed) return;
       config = saved;
       conflict = false;
@@ -528,7 +622,6 @@ class MatrixEditorController extends ChangeNotifier {
     } else {
       config.effects[index] = next;
     }
-    editing = false;
     _edited();
     return true;
   }
@@ -541,6 +634,145 @@ class MatrixEditorController extends ChangeNotifier {
     ...config.signals.map((s) => s.id),
     ...saved.signals.map((s) => s.id),
   ]);
+  String? modeNameError(String name, {int? excluding}) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return 'Enter a mode name.';
+    if (utf8.encode(trimmed).length > 128) return 'Use a shorter mode name.';
+    if (config.modes.any(
+      (mode) =>
+          mode.id != excluding &&
+          mode.name.trim().toLowerCase() == trimmed.toLowerCase(),
+    )) {
+      return 'A mode with this name already exists.';
+    }
+    return null;
+  }
+
+  bool addMode(String name) {
+    if (_disposed || applying || editing) {
+      return false;
+    }
+    final invalid = modeNameError(name);
+    if (config.modes.length >= 32 || invalid != null) {
+      error = invalid ?? 'Up to 32 modes are supported.';
+      _changed();
+      return false;
+    }
+    config.modes.add(
+      MatrixMode(
+        id: _id(config.modes.map((mode) => mode.id)),
+        name: name.trim(),
+      ),
+    );
+    _edited();
+    return true;
+  }
+
+  List<MatrixEntry> rulesForMode(int modeId) {
+    final conditions = {
+      for (final condition in config.conditions) condition.id: condition,
+    };
+    bool uses(int id, Set<int> visited) {
+      if (!visited.add(id)) return false;
+      final condition = conditions[id];
+      if (condition == null) return false;
+      if (condition.kind == MatrixCondition_Kind.MODE) {
+        return condition.modeId == modeId;
+      }
+      if (condition.kind == MatrixCondition_Kind.AND ||
+          condition.kind == MatrixCondition_Kind.OR) {
+        return uses(condition.leftId, visited) ||
+            uses(condition.rightId, visited);
+      }
+      return false;
+    }
+
+    return config.entries
+        .where((entry) => uses(entry.conditionId, {}))
+        .toList();
+  }
+
+  bool renameMode(int id, String name) {
+    if (_disposed || applying || editing) return false;
+    final mode = config.modes.where((mode) => mode.id == id).firstOrNull;
+    final invalid = modeNameError(name, excluding: id);
+    if (mode == null || invalid != null) {
+      error = invalid ?? 'This mode is no longer available.';
+      _changed();
+      return false;
+    }
+    mode.name = name.trim();
+    _edited();
+    return true;
+  }
+
+  bool removeMode(int id) {
+    if (_disposed || applying || editing) return false;
+    final used = rulesForMode(id);
+    if (id == 0 ||
+        !config.modes.any((mode) => mode.id == id) ||
+        used.isNotEmpty) {
+      error = used.isNotEmpty
+          ? 'This mode is used by ${used.length} rules. Update them before deleting it.'
+          : 'This mode cannot be deleted.';
+      _changed();
+      return false;
+    }
+    config.modes.removeWhere((mode) => mode.id == id);
+    if (config.activeModeId == id) config.activeModeId = 0;
+    // Drop unused definitions so orphan MODE leaves do not invalidate the document.
+    final conditions = {
+      for (final condition in config.conditions) condition.id: condition,
+    };
+    final reachable = <int>{};
+    void visit(int id) {
+      if (!reachable.add(id)) return;
+      final condition = conditions[id];
+      if (condition?.kind == MatrixCondition_Kind.AND ||
+          condition?.kind == MatrixCondition_Kind.OR) {
+        visit(condition!.leftId);
+        visit(condition.rightId);
+      }
+    }
+
+    for (final entry in config.entries) {
+      visit(entry.conditionId);
+    }
+    config.conditions.removeWhere(
+      (condition) => !reachable.contains(condition.id),
+    );
+    _edited();
+    return true;
+  }
+
+  String? get syncNotice {
+    final status = deployment, doc = document;
+    if (!connected ||
+        status == null ||
+        doc == null ||
+        status.revision != doc.revision ||
+        status.masterSession != doc.masterSession) {
+      return null;
+    }
+    if (doc.activationPending) return 'Waiting for activation';
+    final relevant = <String>{
+      ...saved.layout.map((row) => row.nodeMac.join(':')),
+      ...saved.sources
+          .where((source) => source.kind == MatrixSource_Kind.GPIO_EDGE)
+          .map((source) => source.nodeMac.join(':')),
+    };
+    final pending = status.nodes
+        .where(
+          (node) =>
+              relevant.contains(node.nodeMac.join(':')) &&
+              node.state != MatrixNodeStatus_State.READY,
+        )
+        .length;
+    return pending == 0
+        ? 'All reported nodes are ready'
+        : '$pending nodes still need to sync';
+  }
+
   void saveSignal(SignalGenerator value) {
     final signal = value.deepCopy();
     if (signal.id == 0) signal.id = nextSignalId;
@@ -833,7 +1065,6 @@ class MatrixEditorController extends ChangeNotifier {
         !config.entries.any((e) => e.sourceId == oldSource)) {
       config.sources.removeWhere((s) => s.id == oldSource);
     }
-    editing = false;
     _edited();
     return true;
   }
@@ -851,15 +1082,66 @@ class MatrixEditorController extends ChangeNotifier {
     _edited();
   }
 
-  void moveEntry(int index, int delta) {
+  /// Highest layer first, matching the firmware's priority/order composition.
+  List<MatrixEntry> get layers => config.entries.toList()
+    ..sort((a, b) {
+      final priority = b.priority.compareTo(a.priority);
+      return priority != 0
+          ? priority
+          : config.entries.indexOf(b).compareTo(config.entries.indexOf(a));
+    });
+
+  /// Move one visible layer by changing priorities, never by reordering records.
+  void moveEntry(int id, int direction) {
     if (applying ||
         _disposed ||
-        index + delta < 0 ||
-        index + delta >= config.entries.length) {
+        editing ||
+        direction.abs() != 1 ||
+        config.entries.length > 32 ||
+        config.entries.any(
+          (entry) => entry.priority < 0 || entry.priority > 255,
+        )) {
       return;
     }
-    final entry = config.entries.removeAt(index);
-    config.entries.insert(index + delta, entry);
+    final ordered = layers;
+    final index = ordered.indexWhere((entry) => entry.id == id);
+    final target = index + direction;
+    if (index < 0 || target < 0 || target >= ordered.length) return;
+    final priorities = ordered.map((entry) => entry.priority).toList();
+    // Keep distinct values unchanged. Resolve legacy ties in their existing
+    // visual order so only the requested move changes composition.
+    for (var i = priorities.length - 2; i >= 0; i--) {
+      priorities[i] = math.max(priorities[i], priorities[i + 1] + 1);
+    }
+    if (priorities.first > 255) {
+      priorities[0] = 255;
+      for (var i = 1; i < priorities.length; i++) {
+        priorities[i] = math.min(priorities[i], priorities[i - 1] - 1);
+      }
+    }
+    final entry = ordered.removeAt(index);
+    ordered.insert(target, entry);
+    for (var i = 0; i < ordered.length; i++) {
+      ordered[i].priority = priorities[i];
+    }
+    _edited();
+  }
+
+  void undoRemoval(MatrixConfig before, MatrixConfig after) {
+    if (_disposed || applying || editing || !sameMatrix(config, after)) {
+      notice = 'Undo is no longer available after further edits.';
+      _changed();
+      return;
+    }
+    final restored = before.deepCopy()
+      ..layout.clear()
+      ..layout.addAll(config.layout.map((row) => row.deepCopy()));
+    if (config.hasCenterIndex()) {
+      restored.centerIndex = config.centerIndex;
+    } else {
+      restored.clearCenterIndex();
+    }
+    config = restored;
     _edited();
   }
 
@@ -871,6 +1153,12 @@ class MatrixEditorController extends ChangeNotifier {
     progress = 0;
     _changed();
     try {
+      await flush();
+      if (draftPersistence.state == DraftSaveState.failed) {
+        throw StateError(
+          'Save the draft on this phone before sending. Retry saving below.',
+        );
+      }
       await _refreshDone?.future;
       if (_disposed) return;
       if (!connected ||
@@ -951,30 +1239,29 @@ class MatrixEditorController extends ChangeNotifier {
     '',
   );
   void _persist() {
-    _persistTimer?.cancel();
-    _persistTimer = Timer(
-      const Duration(milliseconds: 200),
-      () => unawaited(flush()),
+    if (document == null) return;
+    final draft = MatrixDraft(
+      document!.deepCopy(),
+      editing && _formDraft != null ? _restoredForm() : config.deepCopy(),
+    );
+    draftPersistence.schedule(
+      () => store.save(draft),
+      signature:
+          '${base64Encode(draft.document.writeToBuffer())}:${base64Encode(draft.config.writeToBuffer())}',
     );
   }
 
   Future<void> flush() {
-    _persistTimer?.cancel();
-    if (document == null) return _writes;
-    final draft = MatrixDraft(document!.deepCopy(), config.deepCopy());
-    _writes = _writes.then((_) => store.save(draft)).catchError((Object _) {
-      notice = 'Local draft could not be saved.';
-      _changed();
-    });
-    return _writes;
+    _persist();
+    return draftPersistence.flush();
   }
 
   @override
   void dispose() {
     _poll?.cancel();
-    _persistTimer?.cancel();
-    unawaited(flush());
     _disposed = true;
+    unawaited(flush());
+    draftPersistence.dispose();
     super.dispose();
   }
 }

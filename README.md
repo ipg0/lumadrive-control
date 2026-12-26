@@ -2,6 +2,55 @@
 
 Lumadrive Control is the control app for Lumadrive.
 
+## Editing lighting
+
+The controller workspace has four sections: **Dashboard**, **Scenarios**, **Layout**
+and **Devices**. Phones use bottom navigation; wide windows use a navigation
+rail. Switching sections keeps open forms, selections and editor drafts.
+
+Car view supports a full-width dashboard strip or separate left/right strips.
+**Console contour** supports one U-shaped strip from the left dash around the
+console back to the right dash, or two independent left/right strips. Each
+output keeps its own length and reversal. The right console half's forward
+direction runs from the rear of the console back to the dash. Dashboard shows
+the assigned full or partial paths. Full-width dash playback centers on that
+strip, unless a manual layout center is set.
+
+Full console and full dashboard zones add protocol IDs 21 and 22; existing IDs
+are unchanged. Uploading these new zones requires firmware with this support.
+
+Switching a mode on Dashboard takes effect immediately. In Scenarios and Layout,
+**Done** keeps edits in the local draft; **Send to controller** sends them to the
+device. The bottom status area distinguishes local saving, storage errors,
+unsent changes and device synchronization. Local storage failures can be retried.
+
+**Save and test on lights** is a separate, permanent device operation: it saves
+the selected animation and its required signal before previewing. Other draft
+changes remain local. Cancelling the form rolls back local form changes and
+leaves anything already saved to the controller in place.
+
+Rules are displayed with the highest priority first. Arrows move rules by changing
+their priorities in the local draft. Existing ties are resolved into distinct
+priorities while preserving the other layers' order. Manual numeric priorities
+and conditions are available under Additional settings.
+Editing a shared animation offers a copy or a change for all referencing rules.
+Configuration conflicts preserve the draft; loading the controller version asks
+before replacing it. The copy action exports the local draft to the clipboard.
+
+**Start setup** on an unconfigured controller opens a three-step guide: flash
+outputs, place and send the layout, then create animations and send rules.
+**Finish later** keeps the progress and editor drafts for that controller.
+The normal app restores them after restart; demo storage lasts for one session.
+Existing configurations can open **Setup guide** without replacing their data.
+Layout and rules are separate device operations; setup completes after the rules
+are persisted. Devices shows any remaining node synchronization.
+
+Mode chips in Scenarios open a local editor for renaming or deleting a mode.
+Modes referenced by rules show those dependencies and cannot be deleted until
+the rules are updated. Animation cards link to their rules. Region and signal
+controls are grouped under **Advanced animation settings**; existing advanced
+animations open with those controls visible.
+
 ## Developer demo
 
 Run the ordinary app screens against virtual hardware, without Bluetooth or an
@@ -23,6 +72,8 @@ the existing animation preview renders locally on the phone.
 Open the controls beside the DEMO bar to slow operations, take a node offline,
 drop/reconnect the link, change the configuration externally, fail the next
 device operation or OTA, start with an empty configuration, or reset the demo.
+**Load busy setup** supplies 24 modes, rules and animations with longer names;
+refresh the view to read it, or resolve the conflict if you already have a draft.
 An operation failure is consumed by the next request, including background reads.
 Reset replaces the entire demo session, including editors and navigation.
 

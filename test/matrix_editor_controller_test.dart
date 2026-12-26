@@ -272,18 +272,98 @@ void main() {
     );
     expect(editor.validationError, isNull);
   });
-  test('table order and stable entry IDs survive reordering', () {
-    editor.saveEntry(
-      MatrixEntry(effectId: 1, priority: 5),
-      MatrixSource(kind: MatrixSource_Kind.DEFAULT_STATE),
-    );
-    final added = editor.config.entries.last.id;
+  test(
+    'arrows change priorities while keeping record order and stable IDs',
+    () async {
+      editor.saveEntry(
+        MatrixEntry(effectId: 1, priority: 5),
+        MatrixSource(kind: MatrixSource_Kind.DEFAULT_STATE),
+      );
+      final added = editor.config.entries.last.id;
+      editor.moveEntry(1, -1);
+      expect(editor.layers.map((entry) => entry.id), [1, added]);
+      expect(editor.config.entries.map((entry) => entry.id), [1, added]);
+      expect(editor.config.entries.map((entry) => entry.priority), [6, 5]);
+      expect(repository.applied, isNull);
+      await editor.apply();
+      expect(repository.applied!.entries.map((entry) => entry.priority), [
+        6,
+        5,
+      ]);
+      await editor.refresh();
+      expect(editor.layers.map((entry) => entry.id), [1, added]);
+      editor.removeEntry(added);
+      expect(editor.config.entries.single.id, 1);
+    },
+  );
+  test('moving across priorities swaps only the adjacent priority values', () {
+    final template = editor.config.entries.single;
+    editor.config.entries.addAll([
+      template.deepCopy()
+        ..id = 2
+        ..priority = 20,
+      template.deepCopy()
+        ..id = 3
+        ..priority = 100,
+    ]);
     editor.moveEntry(1, -1);
-    expect(editor.config.entries.first.id, added);
-    expect(editor.config.entries.last.id, 1);
-    editor.removeEntry(added);
-    expect(editor.config.entries.single.id, 1);
+    expect(editor.layers.map((entry) => entry.id), [3, 1, 2]);
+    expect(editor.config.entries.map((entry) => entry.priority), [20, 5, 100]);
+    editor.moveEntry(1, 1);
+    expect(editor.layers.map((entry) => entry.id), [3, 2, 1]);
+    expect(editor.config.entries.map((entry) => entry.priority), [5, 20, 100]);
   });
+  test('legacy ties at both bounds and all 32 layers keep their visual order except the moved rule', () {
+    final template = editor.config.entries.single.deepCopy();
+    for (final priority in [0, 5, 255]) {
+      for (final count in [2, 3, 32]) {
+        for (var index = 0; index < count; index++) {
+          for (final direction in [-1, 1]) {
+            if (index + direction < 0 || index + direction >= count) continue;
+            editor.config.entries
+              ..clear()
+              ..addAll(
+                List.generate(
+                  count,
+                  (i) => template.deepCopy()
+                    ..id = i + 1
+                    ..priority = priority,
+                ),
+              );
+            final before = editor.layers.map((entry) => entry.id).toList();
+            final id = before.removeAt(index);
+            before.insert(index + direction, id);
+            editor.moveEntry(id, direction);
+            expect(editor.layers.map((entry) => entry.id), before);
+            final priorities = editor.layers
+                .map((entry) => entry.priority)
+                .toList();
+            expect(priorities.toSet(), hasLength(count));
+            expect(
+              priorities.every((value) => value >= 0 && value <= 255),
+              isTrue,
+            );
+            expect(
+              editor.config.entries.map((entry) => entry.id),
+              List.generate(count, (i) => i + 1),
+            );
+          }
+        }
+      }
+    }
+  });
+  test(
+    'edges, unknown rules and invalid directions do not change priorities',
+    () {
+      final before = editor.config.writeToBuffer();
+      editor.moveEntry(1, -1);
+      editor.moveEntry(1, 1);
+      editor.moveEntry(999, -1);
+      editor.moveEntry(1, 0);
+      editor.moveEntry(1, 2);
+      expect(editor.config.writeToBuffer(), orderedEquals(before));
+    },
+  );
   test(
     'referenced animations cannot be deleted and keyframes survive other edits',
     () {

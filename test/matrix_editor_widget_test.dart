@@ -15,6 +15,22 @@ import 'package:lumadrive_control/widgets/matrix/keyframe_editor.dart';
 
 import 'matrix_editor_fakes.dart';
 
+Future<void> showAdditional(WidgetTester tester) async {
+  final toggle = find.widgetWithText(SwitchListTile, 'Additional settings');
+  await tester.ensureVisible(toggle);
+  await tester.pumpAndSettle();
+  if (!tester.widget<SwitchListTile>(toggle).value) {
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+  }
+}
+
+Future<void> showConfigurationDetails(WidgetTester tester) async {
+  await tester.scrollUntilVisible(find.text('Configuration details'), 250);
+  await tester.tap(find.text('Configuration details'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -33,6 +49,7 @@ void main() {
     WidgetTester tester, {
     double width = 390,
     MatrixConfig? config,
+    bool reduceMotion = false,
     List<MatrixGpioLabel> slaveLabels = const [],
   }) async {
     tester.view.physicalSize = Size(width, 1100);
@@ -50,6 +67,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(disableAnimations: reduceMotion),
+            child: child!,
+          ),
           theme: ThemeData(
             useMaterial3: true,
             colorScheme: ColorScheme.fromSeed(
@@ -69,6 +91,69 @@ void main() {
   }
 
   testWidgets(
+    'arrows move rules across priorities and update the displayed values',
+    (tester) async {
+      final config = editorFixture();
+      config.entries.add(
+        config.entries.single.deepCopy()
+          ..id = 2
+          ..name = 'Foreground'
+          ..priority = 20,
+      );
+      final editor = await open(tester, config: config);
+      final up = find.byKey(const ValueKey('move-rule-up-1'));
+      final down = find.byKey(const ValueKey('move-rule-down-1'));
+      expect(tester.widget<IconButton>(up).onPressed, isNotNull);
+      expect(tester.widget<IconButton>(down).onPressed, isNull);
+      await tester.ensureVisible(up);
+      await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey('matrix-entry-1'));
+      final start = tester.getTopLeft(row).dy;
+      await tester.tap(up);
+      await tester.pump();
+      expect(tester.getTopLeft(row).dy, closeTo(start, .1));
+      await tester.pump(const Duration(milliseconds: 160));
+      final middle = tester.getTopLeft(row).dy;
+      expect(middle, lessThan(start));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(row).dy, lessThan(middle));
+      expect(editor.layers.map((entry) => entry.id), [1, 2]);
+      expect(editor.config.entries.first.priority, 20);
+      expect(tester.widget<IconButton>(up).onPressed, isNull);
+      expect(tester.widget<IconButton>(down).onPressed, isNotNull);
+      expect(
+        find.descendant(of: row, matching: find.textContaining('priority 20')),
+        findsOneWidget,
+      );
+      expect((editor.repository as FakeMatrixEditorRepository).applied, isNull);
+    },
+  );
+
+  testWidgets('reduced motion moves the rule immediately without sliding', (
+    tester,
+  ) async {
+    final config = editorFixture();
+    config.entries.add(
+      config.entries.single.deepCopy()
+        ..id = 2
+        ..priority = 20,
+    );
+    await open(tester, config: config, reduceMotion: true);
+    final up = find.byKey(const ValueKey('move-rule-up-1'));
+    final row = find.byKey(const ValueKey('matrix-entry-1'));
+    await tester.ensureVisible(up);
+    await tester.pumpAndSettle();
+    final start = tester.getTopLeft(row).dy;
+    await tester.tap(up);
+    await tester.pump();
+    final end = tester.getTopLeft(row).dy;
+    expect(end, lessThan(start));
+    await tester.pump(const Duration(milliseconds: 160));
+    expect(tester.getTopLeft(row).dy, closeTo(end, .1));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets(
     'creates an animation inside an entry while keeping entry settings',
     (tester) async {
       final empty = editorFixture()
@@ -83,6 +168,7 @@ void main() {
         find.byKey(const ValueKey('entry-name')),
         'Brake warning',
       );
+      await showAdditional(tester);
       await tester.ensureVisible(find.byKey(const ValueKey('entry-priority')));
       await tester.enterText(
         find.byKey(const ValueKey('entry-priority')),
@@ -223,6 +309,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Blink').last);
     await tester.pumpAndSettle();
+    final advanced = find.byKey(const ValueKey('animation-advanced'));
+    await tester.ensureVisible(advanced);
+    await tester.tap(advanced);
+    await tester.pumpAndSettle();
     final modulation = find.byKey(const ValueKey('animation-modulated'));
     await tester.ensureVisible(modulation);
     await tester.pumpAndSettle();
@@ -246,6 +336,7 @@ void main() {
     tester,
   ) async {
     final editor = await open(tester);
+    await showConfigurationDetails(tester);
     editor.saveEffect(editor.effect(1)!.deepCopy()..name = 'Draft');
     await tester.pump();
     final repository = editor.repository as FakeMatrixEditorRepository;
@@ -316,13 +407,17 @@ void main() {
       }
       await tester.tap(find.text('Use color'));
       await tester.pumpAndSettle();
-      repository.failApply = true;
       await tester.ensureVisible(find.byKey(const ValueKey('save-animation')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('save-animation')));
       await tester.pumpAndSettle();
+      expect(repository.applied, isNull);
+      expect(editor.dirty, isTrue);
+      repository.failApply = true;
+      await tester.tap(find.byKey(const ValueKey('apply-matrix')));
+      await tester.pumpAndSettle();
       expect(find.textContaining('Unable to persist matrix'), findsWidgets);
-      expect(find.byKey(const ValueKey('animation-name')), findsOneWidget);
+      expect(find.byKey(const ValueKey('animation-name')), findsNothing);
       expect(
         MatrixConfig.fromBuffer(repository.document.config)
             .effects
@@ -331,9 +426,7 @@ void main() {
         0,
       );
       repository.failApply = false;
-      await tester.ensureVisible(find.byKey(const ValueKey('save-animation')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('save-animation')));
+      await tester.tap(find.byKey(const ValueKey('apply-matrix')));
       await tester.pumpAndSettle();
       expect(repository.applied!.effects.single.red, 0);
       expect(repository.applied!.effects.single.green, 255);
@@ -376,6 +469,11 @@ void main() {
   ) async {
     final editor = await open(tester);
     editor.saveEffect(editor.effect(1)!.deepCopy()..name = 'My draft');
+    await tester.pumpAndSettle();
+    await showConfigurationDetails(tester);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('read-current-matrix')),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('read-current-matrix')));
     await tester.pumpAndSettle();
@@ -462,10 +560,10 @@ void main() {
       expect(editor.config.effects.last.alpha, 255);
       expect(editor.config.effects.last.periodMs, 500);
       expect(editor.config.effects.last.dutyPercent, 25);
-      expect(
-        (editor.repository as FakeMatrixEditorRepository).applied,
-        isNotNull,
-      );
+      expect((editor.repository as FakeMatrixEditorRepository).applied, isNull);
+      expect(editor.dirty, isTrue);
+      await tester.tap(find.byKey(const ValueKey('apply-matrix')));
+      await tester.pumpAndSettle();
       expect(editor.dirty, isFalse);
       expect(editor.config.layout.single.to, 60);
       expect(tester.takeException(), isNull);
@@ -493,6 +591,7 @@ void main() {
     await tester.tap(find.textContaining('Node ·').last);
     await tester.pumpAndSettle();
     expect(find.text('GPIO 1'), findsOneWidget);
+    await showAdditional(tester);
     await tester.ensureVisible(find.byKey(const ValueKey('entry-priority')));
     await tester.enterText(find.byKey(const ValueKey('entry-priority')), '256');
     FocusManager.instance.primaryFocus?.unfocus();
@@ -522,6 +621,7 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('matrix-entry-1')));
     await tester.pumpAndSettle();
+    await showAdditional(tester);
     final picker = find.byKey(const ValueKey('entry-mode'));
     await tester.ensureVisible(picker);
     await tester.tap(picker);
@@ -567,6 +667,7 @@ void main() {
     ]);
     await tester.tap(find.byKey(const ValueKey('matrix-entry-1')));
     await tester.pumpAndSettle();
+    await showAdditional(tester);
     final first = find.byKey(const ValueKey('entry-mode'));
     await tester.ensureVisible(first);
     await tester.tap(first);
@@ -605,6 +706,7 @@ void main() {
     final editor = await open(tester);
     await tester.tap(find.byKey(const ValueKey('matrix-entry-1')));
     await tester.pumpAndSettle();
+    await showAdditional(tester);
     final picker = find.byKey(const ValueKey('entry-mode'));
     await tester.ensureVisible(picker);
     await tester.tap(picker);
@@ -797,6 +899,7 @@ void main() {
     final editor = await open(tester, config: config);
     await tester.tap(find.byKey(const ValueKey('add-entry')));
     await tester.pumpAndSettle();
+    await showAdditional(tester);
     final defaultTransparency = tester.widget<SwitchListTile>(
       find.byKey(const ValueKey('entry-transparency')),
     );

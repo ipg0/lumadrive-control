@@ -13,6 +13,7 @@ import 'package:lumadrive_control/repositories/database_repository.dart';
 import 'package:lumadrive_control/repositories/firmware_release_repository.dart';
 import 'package:lumadrive_control/repositories/layout_repository.dart';
 import 'package:lumadrive_control/repositories/matrix_editor_repository.dart';
+import 'package:lumadrive_control/repositories/setup_progress_store.dart';
 
 final demoBackendProvider = Provider<DemoBackend>((ref) {
   final backend = DemoBackend();
@@ -40,6 +41,9 @@ List<Override> demoOverrides({bool empty = false}) => [
   }),
   matrixDraftStoreProvider.overrideWith((ref, id) => MemoryMatrixDraftStore()),
   layoutDraftStoreProvider.overrideWith((ref, id) => MemoryLayoutDraftStore()),
+  setupProgressStoreProvider.overrideWith(
+    (ref, id) => MemorySetupProgressStore(),
+  ),
   firmwareReleaseRepositoryProvider.overrideWith((ref) {
     final client = http.Client();
     ref.onDispose(client.close);

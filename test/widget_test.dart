@@ -117,7 +117,10 @@ void main() {
       await tester.drag(find.byType(ListView).first, const Offset(0, -350));
       await tester.pumpAndSettle();
       expect(find.text('Selected light'), findsOneWidget);
-      expect(find.widgetWithText(SwitchListTile, 'Reverse direction'), findsNothing);
+      expect(
+        find.widgetWithText(SwitchListTile, 'Reverse direction'),
+        findsNothing,
+      );
       expect(editor.layout.map((row) => row.sourceIndex), [0, 1]);
       expect(tester.takeException(), isNull);
     },
@@ -191,6 +194,7 @@ void main() {
     (tester) async {
       final editor = await open(tester, placed: true);
       (editor.repository as FakeLayoutRepository).disconnected = true;
+      editor.connectionChanged(false);
       await editor.refresh();
       await tester.pumpAndSettle();
       expect(find.textContaining('Controller disconnected'), findsOneWidget);

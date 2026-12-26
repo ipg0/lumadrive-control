@@ -12,7 +12,8 @@ void main() {
 /// A reset replaces the entire scope, including routes, editors and stores.
 /// In-flight saves from the previous session cannot repopulate the new stores.
 class DemoApplication extends StatefulWidget {
-  const DemoApplication({super.key});
+  const DemoApplication({super.key, this.initialEmpty = false});
+  final bool initialEmpty;
   @override
   State<DemoApplication> createState() => _DemoApplicationState();
 }
@@ -20,6 +21,12 @@ class DemoApplication extends StatefulWidget {
 class _DemoApplicationState extends State<DemoApplication> {
   int _generation = 0;
   bool _empty = false;
+  @override
+  void initState() {
+    super.initState();
+    _empty = widget.initialEmpty;
+  }
+
   @override
   Widget build(BuildContext context) => ProviderScope(
     key: ValueKey(_generation),

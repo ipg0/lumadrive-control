@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:animations/animations.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lumadrive_control/utils/stringify_mac.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lumadrive_control/controllers/ble_controller.dart';
 import 'package:lumadrive_control/controllers/mesh_controller.dart';
 import 'package:lumadrive_control/repositories/database_repository.dart';
-import 'package:lumadrive_control/widgets/matrix/mode_dashboard.dart';
+import 'package:lumadrive_control/widgets/controller_header.dart';
 import 'package:lumadrive_control/widgets/firmware_update_dialog.dart';
 import 'package:lumadrive_control/widgets/firmware_versions_dialog.dart';
 import 'package:lumadrive_control/widgets/node_name_dialog.dart';
@@ -81,30 +82,20 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
       title: names[_controllerAddress] ?? mesh.masterDevice.advName,
       subtitle: _controllerAddress ?? mesh.masterDevice.remoteId.toLowerCase(),
       online: true,
-      onPressed: () {},
+      onPressed: () => _showNodeDetails(
+        names[_controllerAddress] ?? mesh.masterDevice.advName,
+        _controllerAddress ?? mesh.masterDevice.remoteId,
+        mesh.masterDevice.remoteId,
+        null,
+        names,
+      ),
       actions: [
-        IconButton(
-          tooltip: 'Controller diagnostics',
-          onPressed: _controllerAddress == null
-              ? null
-              : () => _showDiagnostics(
-                  _controllerAddress!,
-                  mesh.masterDevice.remoteId,
-                ),
-          icon: const Icon(Icons.monitor_heart_outlined),
-        ),
         IconButton(
           tooltip: 'Identify controller',
           onPressed: _identifyingNode ? null : () => _identifyNode(null),
           icon: const Icon(Icons.highlight_outlined),
         ),
-        IconButton(
-          tooltip: 'Rename controller',
-          onPressed: _identifyingNode
-              ? null
-              : () => _renameController(mesh.masterDevice.remoteId, names),
-          icon: const Icon(Icons.edit_outlined),
-        ),
+        const Icon(Icons.chevron_right),
       ],
     );
   }
@@ -127,14 +118,14 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
       title: name ?? 'Node',
       subtitle: address,
       online: nodeOnline,
-      onPressed: () => _renameNode(mesh.masterDevice.remoteId, address, name),
+      onPressed: () => _showNodeDetails(
+        name ?? 'Node',
+        address,
+        mesh.masterDevice.remoteId,
+        node.mac,
+        names,
+      ),
       actions: [
-        IconButton(
-          tooltip: 'Node diagnostics',
-          onPressed: () =>
-              _showDiagnostics(address, mesh.masterDevice.remoteId),
-          icon: const Icon(Icons.monitor_heart_outlined),
-        ),
         IconButton(
           tooltip: 'Identify node',
           onPressed: !nodeOnline || _identifyingNode
@@ -142,12 +133,7 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
               : () => _identifyNode(node.mac),
           icon: const Icon(Icons.highlight_outlined),
         ),
-        IconButton(
-          tooltip: 'Rename node',
-          onPressed: () =>
-              _renameNode(mesh.masterDevice.remoteId, address, name),
-          icon: const Icon(Icons.edit_outlined),
-        ),
+        const Icon(Icons.chevron_right),
       ],
     );
   }
@@ -162,28 +148,6 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
         const <String, String>{};
     return Column(
       children: [
-        const ModeDashboard(),
-        const SizedBox(height: 12),
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: ListTile(
-            leading: Icon(
-              Icons.table_rows_outlined,
-              color: Theme.of(context).colorScheme.secondary,
-            ),
-            title: const Text('Matrix & animations'),
-            subtitle: const Text(
-              'Configure triggers, layers and animation settings',
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.go(
-              Uri(
-                path: '/device/matrix',
-                queryParameters: {'controller': mesh.masterDevice.remoteId},
-              ).toString(),
-            ),
-          ),
-        ),
         Card(
           clipBehavior: Clip.antiAlias,
           child: ListTile(
@@ -201,11 +165,7 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 16),
-          child: Divider(),
-        ),
+        const Divider(height: 32),
         Row(
           children: [
             Expanded(
@@ -261,6 +221,65 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
     } finally {
       _resolvingController = false;
     }
+  }
+
+  void _showNodeDetails(
+    String title,
+    String address,
+    String controller,
+    List<int>? mac,
+    Map<String, String> names,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: SelectableText(address),
+                trailing: IconButton(
+                  tooltip: 'Copy address',
+                  icon: const Icon(Icons.copy_outlined),
+                  onPressed: () =>
+                      Clipboard.setData(ClipboardData(text: address)),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.edit_outlined),
+                title: Text(mac == null ? 'Rename controller' : 'Rename node'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  if (mac == null) {
+                    _renameController(controller, names);
+                  } else {
+                    _renameNode(controller, address, names[address]);
+                  }
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.monitor_heart_outlined),
+                title: const Text('Diagnostics'),
+                onTap: mac == null && _controllerAddress == null
+                    ? null
+                    : () {
+                        Navigator.pop(sheetContext);
+                        _showDiagnostics(address, controller);
+                      },
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _showDiagnostics(String mac, String controller) => showDialog<void>(
@@ -440,34 +459,16 @@ class _DeviceHomePageState extends ConsumerState<DeviceHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final bleState = ref.watch(bleControllerProvider);
-
     return Scaffold(
       appBar: AppBar(
-        title: Text(bleState.deviceName ?? 'Controller'),
+        title: const ControllerTitle('Devices'),
         actions: [
           IconButton(
             tooltip: 'Export all diagnostics JSON',
             icon: const Icon(Icons.file_download_outlined),
             onPressed: () => exportDiagnostics(context, ref),
           ),
-          if (bleState.device != null)
-            IconButton(
-              tooltip: 'Car layout',
-              icon: const Icon(Icons.directions_car_outlined),
-              onPressed: () => context.go(
-                Uri(
-                  path: '/device/layout',
-                  queryParameters: {'controller': bleState.device!.remoteId},
-                ).toString(),
-              ),
-            ),
-          IconButton(
-            tooltip: 'Disconnect controller',
-            icon: const Icon(Icons.bluetooth_disabled),
-            onPressed: () =>
-                ref.read(bleControllerProvider.notifier).disconnect(),
-          ),
+          const ControllerMenu(),
         ],
       ),
       body: Padding(

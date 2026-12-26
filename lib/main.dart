@@ -30,6 +30,8 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    const canvasColor = Color(0xff11161e);
+    const panelColor = Color(0xff1c232d);
     return MaterialApp.router(
       title: 'Lumadrive Control',
       builder: builder,
@@ -51,8 +53,46 @@ class MyApp extends ConsumerWidget {
               onTertiary: const Color(0xff18286d),
               tertiaryContainer: const Color(0xff303f86),
               onTertiaryContainer: const Color(0xffdee1ff),
-              surface: const Color(0xff101720),
+              surface: canvasColor,
+              surfaceDim: canvasColor,
+              surfaceBright: panelColor,
+              surfaceContainerLowest: canvasColor,
+              surfaceContainerLow: panelColor,
+              surfaceContainer: panelColor,
+              surfaceContainerHigh: panelColor,
+              surfaceContainerHighest: panelColor,
+              onSurface: const Color(0xffe6e9ef),
+              onSurfaceVariant: const Color(0xffafb8c6),
+              outline: const Color(0xff778393),
+              outlineVariant: const Color(0xff364150),
             ),
+        scaffoldBackgroundColor: canvasColor,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: panelColor,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+        ),
+        cardTheme: const CardThemeData(
+          color: panelColor,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+        ),
+        navigationBarTheme: const NavigationBarThemeData(
+          backgroundColor: panelColor,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+        ),
+        navigationRailTheme: const NavigationRailThemeData(
+          backgroundColor: panelColor,
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: panelColor,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+          ),
+        ),
         useMaterial3: true,
       ),
       routerConfig: ref.watch(appRouterProvider),

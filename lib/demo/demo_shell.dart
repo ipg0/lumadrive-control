@@ -203,6 +203,10 @@ class _DemoShellState extends ConsumerState<DemoShell> {
                                       child: const Text('Empty configuration'),
                                     ),
                                     TextButton(
+                                      onPressed: backend.loadBusyConfiguration,
+                                      child: const Text('Load busy setup'),
+                                    ),
+                                    TextButton(
                                       onPressed: () => _reset(false),
                                       child: const Text('Reset demo'),
                                     ),
@@ -218,7 +222,14 @@ class _DemoShellState extends ConsumerState<DemoShell> {
               ),
             ),
           ),
-          Expanded(child: widget.child),
+          Expanded(
+            // The developer bar above has already consumed the status-bar inset.
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: widget.child,
+            ),
+          ),
         ],
       ),
     );

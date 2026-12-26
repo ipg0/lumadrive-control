@@ -105,14 +105,18 @@ void main() {
       connection.emit(ready);
       await tester.pumpAndSettle();
       expect(router.routeInformationProvider.value.uri.path, '/device');
-      expect(find.byTooltip('Car layout'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      await tester.tap(find.text('Devices').last);
+      await tester.pumpAndSettle();
       repository.meshStreams[service]!.addError(StateError('Mesh unavailable'));
       await tester.pumpAndSettle();
       expect(find.text('Could not load controller state'), findsOneWidget);
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Car layout'), findsOneWidget);
-      await tester.tap(find.byTooltip('Disconnect controller'));
+      expect(find.byType(NavigationBar), findsOneWidget);
+      await tester.tap(find.byTooltip('Controller options'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Disconnect'));
       await tester.pumpAndSettle();
       expect(router.routeInformationProvider.value.uri.path, '/');
       await tester.pumpWidget(const SizedBox());
@@ -152,7 +156,7 @@ void main() {
     },
   );
   testWidgets(
-    'layout has a home parent, remains open offline and rejects a different controller',
+    'layout is a root tab, remains open offline and rejects a different controller',
     (tester) async {
       final repository = TestBleRepository();
       final container = ProviderContainer(
@@ -179,13 +183,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       final router = container.read(appRouterProvider);
-      await tester.tap(find.byTooltip('Car layout'));
+      await tester.tap(find.text('Layout').last);
       await tester.pumpAndSettle();
       expect(
         router.routerDelegate.currentConfiguration.uri.path,
         '/device/layout',
       );
-      expect(router.canPop(), isTrue);
+      expect(router.canPop(), isFalse);
       expect(
         router
             .routerDelegate
@@ -194,10 +198,10 @@ void main() {
             .queryParameters['controller'],
         firstController.remoteId,
       );
-      router.pop();
+      await tester.tap(find.text('Dashboard').last);
       await tester.pumpAndSettle();
       expect(router.routerDelegate.currentConfiguration.uri.path, '/device');
-      await tester.tap(find.byTooltip('Car layout'));
+      await tester.tap(find.text('Layout').last);
       await tester.pumpAndSettle();
       connection.emit(const BleError('Disconnected', device: firstController));
       await tester.pumpAndSettle();
@@ -211,7 +215,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(router.routerDelegate.currentConfiguration.uri.path, '/device');
-      expect(find.text(secondController.advName), findsWidgets);
+      expect(find.textContaining(secondController.advName), findsWidgets);
       await tester.pumpWidget(const SizedBox());
     },
   );

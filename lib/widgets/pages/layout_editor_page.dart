@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lumadrive_control/controllers/ble_controller.dart';
 import 'package:lumadrive_control/controllers/mesh_controller.dart';
@@ -15,16 +16,22 @@ import 'package:lumadrive_control/repositories/database_repository.dart';
 import 'package:lumadrive_control/utils/car_positions.dart';
 import 'package:lumadrive_control/utils/stringify_mac.dart';
 import 'package:lumadrive_control/widgets/node_name_dialog.dart';
+import 'package:lumadrive_control/widgets/editor_status_bar.dart';
+import 'package:lumadrive_control/widgets/controller_header.dart';
 
 class LayoutEditorPage extends ConsumerStatefulWidget {
   final LayoutEditorController? controller;
   final String? controllerId;
   final bool initialAdvanced;
+  final bool embedded;
+  final Future<void> Function()? onSent;
   const LayoutEditorPage({
     super.key,
     this.controller,
     this.controllerId,
     this.initialAdvanced = false,
+    this.embedded = false,
+    this.onSent,
   });
   @override
   ConsumerState<LayoutEditorPage> createState() => _LayoutEditorPageState();
@@ -113,6 +120,12 @@ class _LayoutEditorPageState extends ConsumerState<LayoutEditorPage>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _editor.setActive(TickerMode.valuesOf(context).enabled);
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused) {
@@ -147,52 +160,97 @@ class _LayoutEditorPageState extends ConsumerState<LayoutEditorPage>
       builder: (context, _) {
         final theme = Theme.of(context), colors = theme.colorScheme;
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Car layout'),
-            actions: [
-              IconButton(
-                tooltip: 'Discard local layout draft',
-                icon: const Icon(Icons.delete_outline),
-                onPressed: !_editor.dirty || _editor.busy || _editor.refreshing
-                    ? null
-                    : () async {
-                        final discard = await showDialog<bool>(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text('Discard layout draft?'),
-                            content: const Text(
-                              'Unsaved layout changes on this device will be discarded.',
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context, false),
-                                child: const Text('Cancel'),
-                              ),
-                              TextButton(
-                                onPressed: () => Navigator.pop(context, true),
-                                child: const Text('Discard'),
-                              ),
-                            ],
-                          ),
-                        );
-                        if (discard == true) await _editor.discardDraft();
-                      },
-              ),
-              IconButton(
-                tooltip: 'Refresh outputs',
-                onPressed: _editor.busy ? null : () => _editor.refresh(),
-                icon: const Icon(Icons.refresh),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: FilledButton(
-                  key: const ValueKey('apply-layout'),
-                  onPressed: _editor.canApply ? _editor.apply : null,
-                  child: Text(_editor.applying ? 'Applying…' : 'Apply'),
+          appBar: widget.embedded
+              ? null
+              : AppBar(
+                  title: const ControllerTitle('Car layout'),
+                  actions: [
+                    const ControllerMenu(),
+                    IconButton(
+                      tooltip: 'Copy local draft',
+                      icon: const Icon(Icons.copy_outlined),
+                      onPressed: _editor.snapshot == null
+                          ? null
+                          : () async {
+                              final draft = LayoutUpdate(
+                                layout: _editor.layout,
+                                centerIndex: _editor.centerIndex,
+                                expectedRevision: _editor.snapshot!.revision,
+                                masterSession: _editor.snapshot!.masterSession,
+                              );
+                              await Clipboard.setData(
+                                ClipboardData(text: draft.writeToJson()),
+                              );
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Local draft copied'),
+                                  ),
+                                );
+                              }
+                            },
+                    ),
+                    IconButton(
+                      tooltip: 'Discard local layout draft',
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed:
+                          !_editor.dirty || _editor.busy || _editor.refreshing
+                          ? null
+                          : () async {
+                              final discard = await showDialog<bool>(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: const Text('Discard layout draft?'),
+                                  content: const Text(
+                                    'Unsaved layout changes on this device will be discarded.',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, false),
+                                      child: const Text('Cancel'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, true),
+                                      child: const Text('Discard'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (discard == true) await _editor.discardDraft();
+                            },
+                    ),
+                    IconButton(
+                      tooltip: 'Refresh outputs',
+                      onPressed: _editor.busy ? null : () => _editor.refresh(),
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
+          bottomNavigationBar: _editor.snapshot == null
+              ? null
+              : EditorStatusBar(
+                  saveState: _editor.draftPersistence.state,
+                  dirty: _editor.dirty,
+                  connected: _editor.connected,
+                  sending: _editor.applying,
+                  canSend: _editor.canApply,
+                  onSend: () async {
+                    await _editor.apply();
+                    if (mounted && !_editor.dirty && _editor.error == null) {
+                      await widget.onSent?.call();
+                    }
+                  },
+                  sendLabel: widget.onSent == null
+                      ? 'Send to controller'
+                      : 'Send layout and continue',
+                  onRetrySave: _editor.flush,
+                  sendKey: const ValueKey('apply-layout'),
+                  progress: _editor.progress,
+                  conflict: _editor.conflict,
+                  syncMessage: _editor.deploymentNotice,
+                ),
           body: _editor.loading
               ? const Center(child: CircularProgressIndicator())
               : RefreshIndicator(
@@ -200,29 +258,17 @@ class _LayoutEditorPageState extends ConsumerState<LayoutEditorPage>
                   child: ListView(
                     padding: const EdgeInsets.all(18),
                     children: [
-                      Text(
-                        'One layout for all your lighting',
-                        style: theme.textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Arrange the outputs in your car. Every animation flows through this shared canvas.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
                       SegmentedButton<bool>(
                         key: const ValueKey('layout-mode'),
                         segments: const [
                           ButtonSegment(
                             value: false,
-                            label: Text('Simple'),
+                            label: Text('Car view'),
                             icon: Icon(Icons.directions_car_outlined),
                           ),
                           ButtonSegment(
                             value: true,
-                            label: Text('Advanced'),
+                            label: Text('Linear view'),
                             icon: Icon(Icons.view_timeline_outlined),
                           ),
                         ],
@@ -234,35 +280,18 @@ class _LayoutEditorPageState extends ConsumerState<LayoutEditorPage>
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (_editor.dirty)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.edit_note,
-                                    size: 19,
-                                    color: colors.primary,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      'Draft · changes apply when you save',
-                                      style: theme.textTheme.labelLarge,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
                           if (_editor.conflict)
                             _banner(
                               context,
                               Icons.sync_problem,
                               'The configuration changed on the controller. Your draft is kept here.',
                               action: TextButton(
-                                onPressed: () =>
-                                    _editor.refresh(discardDraft: true),
-                                child: const Text('Use saved layout'),
+                                onPressed: () async {
+                                  if (await confirmLoadController(context)) {
+                                    await _editor.refresh(discardDraft: true);
+                                  }
+                                },
+                                child: const Text('Load from controller'),
                               ),
                             ),
                           if (!_editor.connected)
@@ -364,6 +393,7 @@ class _LayoutEditorPageState extends ConsumerState<LayoutEditorPage>
                       ],
                       if (_editor.canvasSize > 0)
                         Card(
+                          margin: const EdgeInsets.fromLTRB(4, 16, 4, 4),
                           child: Padding(
                             padding: const EdgeInsets.all(16),
                             child: Column(
@@ -377,7 +407,7 @@ class _LayoutEditorPageState extends ConsumerState<LayoutEditorPage>
                                   contentPadding: EdgeInsets.zero,
                                   title: const Text('Automatic center'),
                                   subtitle: const Text(
-                                    'Between the left and right dash; otherwise the layout midpoint.',
+                                    'Between dash halves or at the midpoint of a full-width dash; otherwise the layout midpoint.',
                                   ),
                                   value: _editor.centerIndex == null,
                                   onChanged: _editor.busy

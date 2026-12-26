@@ -113,6 +113,27 @@ void main() {
   );
 
   test(
+    'retained tabs serialize concurrent requests on one device channel',
+    () async {
+      await connect();
+      final mesh = container.read(meshControllerProvider.notifier);
+      final results = await Future.wait<Object>([
+        mesh.readLayout(),
+        mesh.readMatrix(),
+        mesh.readCurrentMatrix(),
+      ]);
+      expect(results[0], isA<LayoutReadResult>());
+      expect(results[1], isA<MatrixDocument>());
+      expect(results[2], isA<MatrixDocument>());
+      backend.loadBusyConfiguration();
+      final busy = MatrixConfig.fromBuffer((await mesh.readMatrix()).config);
+      expect(busy.entries.length, 24);
+      expect(busy.modes.length, 24);
+      expect(busy.effects.length, 24);
+    },
+  );
+
+  test(
     'external revisions reject stale edits without losing device state',
     () async {
       await connect();
@@ -278,9 +299,14 @@ void main() {
 
       await settleIo();
       expect(find.text('DEMO'), findsOneWidget);
-      expect(find.text('Matrix & animations'), findsOneWidget);
-      await tester.tap(find.text('Matrix & animations'));
+      expect(find.byType(NavigationBar), findsOneWidget);
+      await tester.tap(find.text('Scenarios').last);
       await settleIo();
+      await tester.scrollUntilVisible(
+        find.text('Ambient lighting'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text('Ambient lighting'), findsOneWidget);
       await tester.tap(find.byTooltip('Demo developer controls'));
       await tester.pump();
@@ -288,21 +314,21 @@ void main() {
       await tester.tap(find.text('Empty configuration'));
       await settleIo();
       expect(
-        find.text('Matrix & animations'),
+        find.byType(NavigationBar),
         findsOneWidget,
         reason: tester
             .widgetList<Text>(find.byType(Text))
             .map((text) => text.data)
             .join(' | '),
       );
-      await tester.tap(find.text('Matrix & animations'));
+      await tester.tap(find.text('Scenarios').last);
       await settleIo();
       await tester.scrollUntilVisible(
-        find.text('No table entries yet'),
+        find.text('No rules yet'),
         250,
         scrollable: find.byType(Scrollable).last,
       );
-      expect(find.text('No table entries yet'), findsOneWidget);
+      expect(find.text('No rules yet'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await settleIo();

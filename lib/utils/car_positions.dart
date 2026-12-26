@@ -13,6 +13,8 @@ const carPositionLabels = <CarPosition, String>{
   CarPosition.DASH_LEFT: 'Dash · left',
   CarPosition.DASH_RIGHT: 'Dash · right',
   CarPosition.CONSOLE_RIGHT: 'Center console · right',
+  CarPosition.CONSOLE_CONTOUR: 'Center console · full contour',
+  CarPosition.DASH_FULL: 'Dash · full width',
   CarPosition.FRONT_RIGHT_FOOTWELL: 'Front right footwell',
   CarPosition.FRONT_RIGHT_HANDLE: 'Front right door handle',
   CarPosition.FRONT_RIGHT_POCKET: 'Front right door pocket',
@@ -22,6 +24,36 @@ const carPositionLabels = <CarPosition, String>{
   CarPosition.REAR_RIGHT_POCKET: 'Rear right door pocket',
   CarPosition.REAR_RIGHT_DOOR: 'Rear right door',
 };
+
+/// Existing enum IDs retain their wire values; the contour joins the dash halves.
+int carPositionOrder(CarPosition position) => switch (position) {
+  CarPosition.DASH_FULL => 19,
+  CarPosition.CONSOLE_LEFT => 21,
+  CarPosition.CONSOLE_CONTOUR => 22,
+  CarPosition.CONSOLE_RIGHT => 23,
+  CarPosition.DASH_RIGHT => 24,
+  _ => position.value * 2,
+};
+
+const consolePositions = [
+  CarPosition.CONSOLE_CONTOUR,
+  CarPosition.CONSOLE_LEFT,
+  CarPosition.CONSOLE_RIGHT,
+];
+const dashPositions = [
+  CarPosition.DASH_FULL,
+  CarPosition.DASH_LEFT,
+  CarPosition.DASH_RIGHT,
+];
+
+String consoleDirection(CarPosition position, {bool reversed = false}) {
+  final (start, end) = switch (position) {
+    CarPosition.CONSOLE_LEFT => ('Dash left', 'rear of console'),
+    CarPosition.CONSOLE_RIGHT => ('Rear of console', 'dash right'),
+    _ => ('Dash left', 'dash right'),
+  };
+  return '${reversed ? end : start} → ${position == CarPosition.CONSOLE_CONTOUR ? 'around console → ' : ''}${reversed ? start : end}.';
+}
 
 String suggestedNodeName(CarPosition position) {
   for (final entry in carDoorParts.entries) {

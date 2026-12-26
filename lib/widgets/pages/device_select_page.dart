@@ -63,6 +63,16 @@ class DeviceSelectPage extends ConsumerWidget {
                                     .onSurfaceVariant,
                               ),
                         ),
+                        FilledButton.icon(
+                          onPressed: () async {
+                            await ref
+                                .read(bleControllerProvider.notifier)
+                                .reset();
+                            if (context.mounted) context.push('/pair');
+                          },
+                          icon: const Icon(Icons.bluetooth_searching),
+                          label: const Text('Connect a controller'),
+                        ),
                       ],
                     ),
                   )

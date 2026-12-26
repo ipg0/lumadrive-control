@@ -72,7 +72,7 @@ class MatrixDriverKind extends $pb.ProtobufEnum {
   const MatrixDriverKind._(super.value, super.name);
 }
 
-/// Physical locations, ordered continuously from rear left around to rear right.
+/// Legacy IDs 1..20 follow the perimeter; appended locations have explicit app order.
 class CarPosition extends $pb.ProtobufEnum {
   static const CarPosition POSITION_UNSPECIFIED =
       CarPosition._(0, _omitEnumNames ? '' : 'POSITION_UNSPECIFIED');
@@ -117,6 +117,13 @@ class CarPosition extends $pb.ProtobufEnum {
   static const CarPosition REAR_RIGHT_DOOR =
       CarPosition._(20, _omitEnumNames ? '' : 'REAR_RIGHT_DOOR');
 
+  /// One strip: dash left -> around the console -> dash right.
+  /// Appended for wire compatibility; spatial order is between DASH_LEFT/RIGHT.
+  static const CarPosition CONSOLE_CONTOUR =
+      CarPosition._(21, _omitEnumNames ? '' : 'CONSOLE_CONTOUR');
+  static const CarPosition DASH_FULL =
+      CarPosition._(22, _omitEnumNames ? '' : 'DASH_FULL');
+
   static const $core.List<CarPosition> values = <CarPosition>[
     POSITION_UNSPECIFIED,
     REAR_LEFT_DOOR,
@@ -139,10 +146,12 @@ class CarPosition extends $pb.ProtobufEnum {
     REAR_RIGHT_HANDLE,
     REAR_RIGHT_POCKET,
     REAR_RIGHT_DOOR,
+    CONSOLE_CONTOUR,
+    DASH_FULL,
   ];
 
   static final $core.List<CarPosition?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 20);
+      $pb.ProtobufEnum.$_initByValueList(values, 22);
   static CarPosition? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 

@@ -75,6 +75,8 @@ const CarPosition$json = {
     {'1': 'REAR_RIGHT_HANDLE', '2': 18},
     {'1': 'REAR_RIGHT_POCKET', '2': 19},
     {'1': 'REAR_RIGHT_DOOR', '2': 20},
+    {'1': 'CONSOLE_CONTOUR', '2': 21},
+    {'1': 'DASH_FULL', '2': 22},
   ],
 };
 
@@ -88,7 +90,8 @@ final $typed_data.Uint8List carPositionDescriptor = $convert.base64Decode(
     'xFX1JJR0hUEAwSGAoURlJPTlRfUklHSFRfRk9PVFdFTEwQDRIWChJGUk9OVF9SSUdIVF9IQU5E'
     'TEUQDhIWChJGUk9OVF9SSUdIVF9QT0NLRVQQDxIUChBGUk9OVF9SSUdIVF9ET09SEBASFwoTUk'
     'VBUl9SSUdIVF9GT09UV0VMTBAREhUKEVJFQVJfUklHSFRfSEFORExFEBISFQoRUkVBUl9SSUdI'
-    'VF9QT0NLRVQQExITCg9SRUFSX1JJR0hUX0RPT1IQFA==');
+    'VF9QT0NLRVQQExITCg9SRUFSX1JJR0hUX0RPT1IQFBITCg9DT05TT0xFX0NPTlRPVVIQFRINCg'
+    'lEQVNIX0ZVTEwQFg==');
 
 @$core.Deprecated('Use matrixInterpolationDescriptor instead')
 const MatrixInterpolation$json = {

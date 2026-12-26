@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +30,44 @@ class ModeTestController extends MeshController {
 }
 
 void main() {
+  testWidgets(
+    'switching shows one spaced progress bar and a Scenarios caption',
+    (tester) async {
+      final config = editorFixture()
+        ..modes.add(MatrixMode(id: 1, name: 'Evening'));
+      modeRepository.document = editorDocument(config);
+      final gate = Completer<MatrixDocument>();
+      addTearDown(() => modeRepository.onRead = null);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            meshControllerProvider.overrideWith(ModeTestController.new),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(body: ModeDashboard(allowCreate: false)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Edit modes in Scenarios.'), findsOneWidget);
+      modeRepository.onRead = () => gate.future;
+      await tester.tap(find.byKey(const ValueKey('mode-button-1')));
+      await tester.pump();
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      final progress = tester.getRect(find.byType(LinearProgressIndicator));
+      final buttons = tester.getRect(
+        find.byKey(const ValueKey('mode-button-1')),
+      );
+      final caption = tester.getRect(find.text('Edit modes in Scenarios.'));
+      expect(caption.top - buttons.bottom, greaterThanOrEqualTo(12));
+      expect(progress.top - caption.bottom, greaterThanOrEqualTo(12));
+      modeRepository.onRead = null;
+      gate.complete(modeRepository.document);
+      await tester.pumpAndSettle();
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets('create and switch modes using the saved configuration', (
     tester,
   ) async {

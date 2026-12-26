@@ -93,6 +93,45 @@ class DemoBackend extends ChangeNotifier {
     changed();
   }
 
+  void loadBusyConfiguration() {
+    config = MatrixConfig(
+      schemaVersion: 0,
+      layout: config.layout,
+      centerIndex: config.hasCenterIndex() ? config.centerIndex : null,
+      activeModeId: 1,
+      modes: [
+        for (var id = 1; id <= 24; id++)
+          MatrixMode(id: id, name: 'Rear passenger lighting mode $id'),
+      ],
+      effects: [
+        for (var id = 1; id <= 24; id++)
+          MatrixEffect(
+            id: id,
+            name: 'Ambient lighting palette $id',
+            kind: MatrixEffect_Kind.STATIC_COLOR,
+            red: id * 10,
+            green: 255 - id * 8,
+            blue: id * 6,
+            alpha: 255,
+          ),
+      ],
+      sources: [MatrixSource(id: 1, kind: MatrixSource_Kind.DEFAULT_STATE)],
+      conditions: [MatrixCondition(id: 1, kind: MatrixCondition_Kind.ALWAYS)],
+      entries: [
+        for (var id = 1; id <= 24; id++)
+          MatrixEntry(
+            id: id,
+            name: 'Passenger lighting layer $id',
+            effectId: id,
+            sourceId: 1,
+            conditionId: 1,
+            priority: (id % 3) * 10,
+          ),
+      ],
+    ).deepCopy();
+    committed('Busy setup loaded · refresh the view');
+  }
+
   void reset({bool empty = false}) {
     _epoch++;
     revision = Int64.ONE;
@@ -209,9 +248,7 @@ class DemoBackend extends ChangeNotifier {
       for (final mac in demoNodeMacs)
         MeshInteropNode(
           mac: mac,
-          lastSyncedAt: isOnline(mac)
-              ? Int64(DateTime.now().microsecondsSinceEpoch)
-              : Int64.ZERO,
+          lastSyncedAt: isOnline(mac) ? Int64(100000) : Int64.ZERO,
         ),
     ],
   );

@@ -46,9 +46,9 @@ class AnimationEditor extends StatefulWidget {
     required this.onSave,
     this.onPreview,
     required this.onCancel,
-    this.saveLabel = 'Apply animation',
+    this.saveLabel = 'Done',
     this.previewCaption =
-        'Preview on this phone. Apply animation saves it to the controller.',
+        'Preview on this phone. Done keeps your changes in the local draft.',
     this.failureMessage,
     this.onSaveDraft,
     this.existingNames = const [],
@@ -73,6 +73,7 @@ class _AnimationEditorState extends State<AnimationEditor> {
   bool _automaticName = false;
   late bool _breatheColors;
   late bool _modulated;
+  late bool _advanced;
   late int _signalId;
   late AnimationModulation_Curve _mappingCurve;
   String? _saveError;
@@ -91,6 +92,8 @@ class _AnimationEditorState extends State<AnimationEditor> {
     _modulated =
         _effect.kind != MatrixEffect_Kind.STATIC_COLOR &&
         _effect.hasModulation();
+    _advanced =
+        _modulated || _effect.hasRegionStart() || _effect.hasRegionEnd();
     _signalId = _modulated ? _effect.modulation.signalId : 0;
     _mappingCurve = _modulated
         ? _effect.modulation.curve
@@ -345,7 +348,7 @@ class _AnimationEditorState extends State<AnimationEditor> {
         );
 
   Future<void> _save() async {
-    if (_saving || !_form.currentState!.validate()) return;
+    if (_saving || !_validate()) return;
     final validation = validateKeyframes(_value());
     if (validation != null) {
       setState(() => _saveError = validation);
@@ -369,6 +372,12 @@ class _AnimationEditorState extends State<AnimationEditor> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  bool _validate() {
+    if (_form.currentState!.validate()) return true;
+    setState(() => _advanced = true);
+    return false;
   }
 
   Widget _number(
@@ -488,135 +497,159 @@ class _AnimationEditorState extends State<AnimationEditor> {
                 }),
               ),
               const SizedBox(height: 18),
-              if (_effect.kind != MatrixEffect_Kind.KEYFRAMES) ...[
-                Text(
-                  'Animation region',
-                  style: Theme.of(context).textTheme.titleMedium,
+              SwitchListTile(
+                key: const ValueKey('animation-advanced'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Advanced animation settings'),
+                subtitle: const Text(
+                  'Limit the region or control playback with a signal',
                 ),
-                const SizedBox(height: 6),
-                const Text('Leave both blank to animate the entire layout.'),
-                const SizedBox(height: 12),
-                _regionField(true),
-                const SizedBox(height: 12),
-                _regionField(false),
-                const SizedBox(height: 18),
-              ],
-              if (_effect.kind != MatrixEffect_Kind.STATIC_COLOR)
-                SwitchListTile(
-                  key: const ValueKey('animation-modulated'),
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Modulate animation'),
-                  subtitle: const Text(
-                    'A signal controls the animation position; playback stays active.',
-                  ),
-                  value: _modulated,
-                  onChanged: (v) => setState(() => _modulated = v),
-                ),
-              if (_modulated) ...[
-                DropdownButtonFormField<int>(
-                  key: ValueKey('modulation-signal-$_signalId'),
-                  initialValue: widget.signals.any((s) => s.id == _signalId)
-                      ? _signalId
-                      : null,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Signal',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: [
-                    for (final signal in widget.signals)
-                      DropdownMenuItem(
-                        value: signal.id,
-                        child: Text(signal.name),
-                      ),
-                  ],
-                  onChanged: (v) => setState(() => _signalId = v ?? 0),
-                  validator: (v) => v == null ? 'Choose a signal' : null,
-                ),
-                Wrap(
-                  spacing: 8,
+                value: _advanced,
+                onChanged: (value) => setState(() => _advanced = value),
+              ),
+              Visibility(
+                visible: _advanced,
+                maintainState: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextButton.icon(
-                      onPressed: widget.onSignalSave == null
-                          ? null
-                          : () => _editSignal(),
-                      icon: const Icon(Icons.add),
-                      label: const Text('New generator'),
-                    ),
-                    if (widget.signals.any(
-                      (s) =>
-                          s.id == _signalId &&
-                          s.kind != SignalGenerator_Kind.SENSOR,
-                    ))
-                      TextButton(
-                        onPressed: () => _editSignal(
-                          widget.signals.firstWhere((s) => s.id == _signalId),
-                        ),
-                        child: const Text('Edit generator'),
+                    if (_effect.kind != MatrixEffect_Kind.KEYFRAMES) ...[
+                      Text(
+                        'Animation region',
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Leave both blank to animate the entire layout.',
+                      ),
+                      const SizedBox(height: 12),
+                      _regionField(true),
+                      const SizedBox(height: 12),
+                      _regionField(false),
+                      const SizedBox(height: 18),
+                    ],
+                    if (_effect.kind != MatrixEffect_Kind.STATIC_COLOR)
+                      SwitchListTile(
+                        key: const ValueKey('animation-modulated'),
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Modulate animation'),
+                        subtitle: const Text(
+                          'A signal controls the animation position; playback stays active.',
+                        ),
+                        value: _modulated,
+                        onChanged: (v) => setState(() => _modulated = v),
+                      ),
+                    if (_modulated) ...[
+                      DropdownButtonFormField<int>(
+                        key: ValueKey('modulation-signal-$_signalId'),
+                        initialValue:
+                            widget.signals.any((s) => s.id == _signalId)
+                            ? _signalId
+                            : null,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Signal',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: [
+                          for (final signal in widget.signals)
+                            DropdownMenuItem(
+                              value: signal.id,
+                              child: Text(signal.name),
+                            ),
+                        ],
+                        onChanged: (v) => setState(() => _signalId = v ?? 0),
+                        validator: (v) => v == null ? 'Choose a signal' : null,
+                      ),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          TextButton.icon(
+                            onPressed: widget.onSignalSave == null
+                                ? null
+                                : () => _editSignal(),
+                            icon: const Icon(Icons.add),
+                            label: const Text('New generator'),
+                          ),
+                          if (widget.signals.any(
+                            (s) =>
+                                s.id == _signalId &&
+                                s.kind != SignalGenerator_Kind.SENSOR,
+                          ))
+                            TextButton(
+                              onPressed: () => _editSignal(
+                                widget.signals.firstWhere(
+                                  (s) => s.id == _signalId,
+                                ),
+                              ),
+                              child: const Text('Edit generator'),
+                            ),
+                        ],
+                      ),
+                      for (final field in [
+                        (_signalMin, 'Input minimum'),
+                        (_signalMax, 'Input maximum'),
+                      ])
+                        TextFormField(
+                          controller: field.$1,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            signed: true,
+                            decimal: true,
+                          ),
+                          decoration: InputDecoration(
+                            labelText: field.$2,
+                            border: const OutlineInputBorder(),
+                          ),
+                          onChanged: (_) => setState(() {}),
+                          validator: (text) {
+                            final number = double.tryParse(text ?? ''),
+                                min = double.tryParse(_signalMin.text),
+                                max = double.tryParse(_signalMax.text);
+                            if (number == null || !number.isFinite) {
+                              return 'Enter a finite number';
+                            }
+                            if (min != null && max != null && min >= max) {
+                              return 'Minimum must be less than maximum';
+                            }
+                            return null;
+                          },
+                        ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<AnimationModulation_Curve>(
+                        initialValue: _mappingCurve,
+                        decoration: const InputDecoration(
+                          labelText: 'Mapping curve',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: AnimationModulation_Curve.LINEAR,
+                            child: Text('Linear'),
+                          ),
+                          DropdownMenuItem(
+                            value: AnimationModulation_Curve.EASE_IN,
+                            child: Text('Ease in'),
+                          ),
+                          DropdownMenuItem(
+                            value: AnimationModulation_Curve.EASE_OUT,
+                            child: Text('Ease out'),
+                          ),
+                          DropdownMenuItem(
+                            value: AnimationModulation_Curve.SMOOTH,
+                            child: Text('Smooth'),
+                          ),
+                        ],
+                        onChanged: (v) => setState(() => _mappingCurve = v!),
+                      ),
+                      if (_effect.kind == MatrixEffect_Kind.DIMMING)
+                        const Text(
+                          'This animation has no changing frames, so modulation will not change its appearance.',
+                        ),
+                      const SizedBox(height: 18),
+                    ],
                   ],
                 ),
-                for (final field in [
-                  (_signalMin, 'Input minimum'),
-                  (_signalMax, 'Input maximum'),
-                ])
-                  TextFormField(
-                    controller: field.$1,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      signed: true,
-                      decimal: true,
-                    ),
-                    decoration: InputDecoration(
-                      labelText: field.$2,
-                      border: const OutlineInputBorder(),
-                    ),
-                    onChanged: (_) => setState(() {}),
-                    validator: (text) {
-                      final number = double.tryParse(text ?? ''),
-                          min = double.tryParse(_signalMin.text),
-                          max = double.tryParse(_signalMax.text);
-                      if (number == null || !number.isFinite) {
-                        return 'Enter a finite number';
-                      }
-                      if (min != null && max != null && min >= max) {
-                        return 'Minimum must be less than maximum';
-                      }
-                      return null;
-                    },
-                  ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<AnimationModulation_Curve>(
-                  initialValue: _mappingCurve,
-                  decoration: const InputDecoration(
-                    labelText: 'Mapping curve',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: const [
-                    DropdownMenuItem(
-                      value: AnimationModulation_Curve.LINEAR,
-                      child: Text('Linear'),
-                    ),
-                    DropdownMenuItem(
-                      value: AnimationModulation_Curve.EASE_IN,
-                      child: Text('Ease in'),
-                    ),
-                    DropdownMenuItem(
-                      value: AnimationModulation_Curve.EASE_OUT,
-                      child: Text('Ease out'),
-                    ),
-                    DropdownMenuItem(
-                      value: AnimationModulation_Curve.SMOOTH,
-                      child: Text('Smooth'),
-                    ),
-                  ],
-                  onChanged: (v) => setState(() => _mappingCurve = v!),
-                ),
-                if (_effect.kind == MatrixEffect_Kind.DIMMING)
-                  const Text(
-                    'This animation has no changing frames, so modulation will not change its appearance.',
-                  ),
-                const SizedBox(height: 18),
-              ],
+              ),
               if (_effect.kind == MatrixEffect_Kind.BREATHE)
                 SwitchListTile(
                   key: const ValueKey('breathe-cycle-colors'),
@@ -900,7 +933,7 @@ class _AnimationEditorState extends State<AnimationEditor> {
                   onPressed: _saving
                       ? null
                       : () async {
-                          if (!_form.currentState!.validate()) return;
+                          if (!_validate()) return;
                           final validation = validateKeyframes(_value());
                           if (validation != null) {
                             setState(() => _saveError = validation);
@@ -934,10 +967,10 @@ class _AnimationEditorState extends State<AnimationEditor> {
                           }
                         },
                   icon: const Icon(Icons.lightbulb_outline),
-                  label: const Text('Preview on lights'),
+                  label: const Text('Save and test on lights'),
                 ),
                 const Text(
-                  'Saves this animation to the controller before previewing.',
+                  'Saves this animation and its signal to the controller before testing. Cancel will not undo this. Other draft changes stay on this phone.',
                 ),
               ],
               const SizedBox(height: 20),
@@ -951,12 +984,12 @@ class _AnimationEditorState extends State<AnimationEditor> {
                     child: const Text('Cancel'),
                   ),
                   if (widget.onSaveDraft != null)
-                    OutlinedButton(
-                      key: const ValueKey('save-animation-draft'),
+                    FilledButton(
+                      key: const ValueKey('save-animation'),
                       onPressed: _saving
                           ? null
                           : () {
-                              if (!_form.currentState!.validate()) return;
+                              if (!_validate()) return;
                               final validation = validateKeyframes(_value());
                               if (validation != null) {
                                 setState(() => _saveError = validation);
@@ -970,13 +1003,14 @@ class _AnimationEditorState extends State<AnimationEditor> {
                                 );
                               }
                             },
-                      child: const Text('Save draft'),
+                      child: const Text('Done'),
                     ),
-                  FilledButton(
-                    key: const ValueKey('save-animation'),
-                    onPressed: _saving ? null : _save,
-                    child: Text(_saving ? 'Applying…' : widget.saveLabel),
-                  ),
+                  if (widget.onSaveDraft == null)
+                    FilledButton(
+                      key: const ValueKey('save-animation'),
+                      onPressed: _saving ? null : _save,
+                      child: Text(_saving ? 'Saving…' : widget.saveLabel),
+                    ),
                 ],
               ),
             ],

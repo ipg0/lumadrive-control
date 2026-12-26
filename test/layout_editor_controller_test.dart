@@ -45,6 +45,73 @@ void main() {
     await editor.initialize();
   });
   tearDown(() => editor.dispose());
+  test('full dashboard and console contour stay single outputs with dash-centered playback', () async {
+    final dash = repository.snapshot.outputs[0],
+        console = repository.snapshot.outputs[1];
+    editor.place(console);
+    editor.assignPosition(outputKey(console), CarPosition.CONSOLE_CONTOUR);
+    editor.place(dash);
+    editor.assignPosition(outputKey(dash), CarPosition.DASH_FULL);
+    expect(
+      editor.layout
+          .singleWhere((row) => row.carPosition == CarPosition.DASH_FULL)
+          .from,
+      0,
+    );
+    expect(
+      editor.layout
+          .singleWhere((row) => row.carPosition == CarPosition.CONSOLE_CONTOUR)
+          .from,
+      60,
+    );
+    expect(editor.resolvedCenter, 30);
+    editor.reverse(outputKey(console));
+    await editor.flush();
+    expect(
+      store.value!.layout
+          .singleWhere((row) => row.carPosition == CarPosition.CONSOLE_CONTOUR)
+          .from,
+      62,
+    );
+    await editor.apply();
+    expect(repository.applied!.layout.map((row) => row.carPosition).toSet(), {
+      CarPosition.DASH_FULL,
+      CarPosition.CONSOLE_CONTOUR,
+    });
+    expect(editor.validationError, isNull);
+  });
+  test(
+    'separate console strips preserve their individual lengths and direction',
+    () async {
+      final right = repository.snapshot.outputs[0],
+          left = repository.snapshot.outputs[1];
+      editor.place(right);
+      editor.assignPosition(outputKey(right), CarPosition.CONSOLE_RIGHT);
+      editor.place(left);
+      editor.assignPosition(outputKey(left), CarPosition.CONSOLE_LEFT);
+      expect(
+        editor.layout
+            .singleWhere((row) => row.carPosition == CarPosition.CONSOLE_LEFT)
+            .from,
+        0,
+      );
+      expect(
+        editor.layout
+            .singleWhere((row) => row.carPosition == CarPosition.CONSOLE_RIGHT)
+            .from,
+        2,
+      );
+      editor.reverse(outputKey(right));
+      final reversed = editor.layout.singleWhere(
+        (row) => row.carPosition == CarPosition.CONSOLE_RIGHT,
+      );
+      expect(reversed.from, 62);
+      expect(reversed.to, 2);
+      await editor.apply();
+      expect(repository.applied!.layout, hasLength(2));
+      expect(editor.validationError, isNull);
+    },
+  );
   test(
     'fallback names follow node names without being saved as output names',
     () async {
